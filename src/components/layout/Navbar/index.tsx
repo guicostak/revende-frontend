@@ -10,7 +10,7 @@ export function Navbar() {
   const { user, isAuthenticated, handleLogout } = useNavbarHook();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+    <header className="sticky top-0 z-header border-b border-line bg-surface/95 backdrop-blur">
       {/*
         `md` (44px) e não `sm` nas ações: no celular a Navbar é a única barra de
         navegação da tela, e o alvo de toque não pode ficar abaixo de 44px.

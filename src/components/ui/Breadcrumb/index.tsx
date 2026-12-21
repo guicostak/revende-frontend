@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { TextLink } from '@/components/ui/TextLink';
 
 export interface BreadcrumbItem {
   name: string;
@@ -19,9 +19,9 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
           return (
             <li key={item.name} className="flex items-center gap-1.5">
               {item.path && !isLast ? (
-                <Link href={item.path} className="font-semibold hover:text-brand-500">
+                <TextLink href={item.path} tone="muted">
                   {item.name}
-                </Link>
+                </TextLink>
               ) : (
                 <span aria-current={isLast ? 'page' : undefined} className="line-clamp-1">
                   {item.name}

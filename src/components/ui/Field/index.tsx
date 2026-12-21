@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { cn } from '@/common/utils';
 
 const CONTROL_CLASSES =
-  'w-full rounded-brand border border-line bg-surface px-4 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand-500 disabled:bg-surface-muted disabled:text-muted';
+  'w-full rounded-brand border border-line bg-surface px-4 py-2.5 text-sm text-ink outline-none transition-colors duration-fast placeholder:text-muted/70 focus:border-brand-500 disabled:bg-surface-muted disabled:text-muted';
 
 interface FieldShellProps {
   label: string;

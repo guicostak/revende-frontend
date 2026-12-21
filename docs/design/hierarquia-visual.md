@@ -42,7 +42,7 @@ use `secondary`, não `danger`. Vermelho gritante é para destruição irrevers�
 ## Regras
 
 - Todo texto secundário é `text-muted`. Não invente um terceiro cinza.
-- Título de seção: `text-2xl font-bold text-ink`. Título de página: [[componentes|PageHeader]].
+- Título de seção: `<Heading as="h2">` (papel `text-title-section`). Título de página: [[componentes|PageHeader]].
 - Não use `uppercase` em bloco de texto — só em label curto (categoria do evento).
 
 ## Relacionados

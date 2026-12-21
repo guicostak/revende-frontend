@@ -39,6 +39,7 @@ calculado, cor de meta tag). Em JSX use sempre a classe, nunca `theme.color.*`.
 | `danger` | `text-danger` `bg-danger/10` | `#c0392b` | erro, ação destrutiva |
 | `warning` | `text-warning` `bg-warning/10` | `#b7791f` | escassez real, atenção |
 | `on-brand` | `text-on-brand` | `#ffffff` | texto/ícone **sobre fundo de cor cheia** |
+| `overlay` | `bg-overlay` | `rgba(0,0,0,.325)` | fundo escurecido atrás de diálogo |
 
 **Nunca** use a paleta genérica do Tailwind (`bg-gray-100`, `text-pink-600`,
 `border-red-300`). Ela foge da marca e produz três cinzas diferentes na mesma tela.
@@ -50,22 +51,28 @@ papel nomeado e não um valor solto.
 ### Tipografia
 
 Uma família só: `Arial, Helvetica, sans-serif` (`--font-sans`, aplicada no `body`).
-Hierarquia vem de **tamanho e peso**, nunca de fonte nova.
+Títulos usam `--font-heading` (`font-heading`), que hoje aponta para a mesma família:
+trocar a fonte dos títulos é editar uma linha do `globals.css`. Hierarquia vem de
+**tamanho e peso**, nunca de fonte nova.
 
-| Papel | Classe | Peso | Tamanho |
-| ----- | ------ | ---- | ------- |
-| Hero / título de destaque | `text-display` | 800 (no token) | fluido, 30px → 40px |
-| Título de página | `text-2xl` | `font-bold` | 24px |
-| Título de seção | `text-xl` | `font-bold` | 20px |
-| Título de card | `text-base` | `font-bold` | 16px |
-| Corpo | `text-base` | normal | 16px |
-| Secundário / apoio | `text-sm` | normal | 14px |
-| Metadado / label | `text-xs` | `font-semibold` | 12px |
+Os títulos são **papéis tipográficos**: cada token carrega tamanho, entrelinha e peso,
+então o componente escreve só `text-<papel>` e a escala inteira muda no `@theme`.
+
+| Papel | Classe | Tamanho / entrelinha | Peso |
+| ----- | ------ | -------------------- | ---- |
+| Hero / título de destaque | `text-display` | fluido, 30px → 40px / 1.1 | 800 (no token) |
+| Título de página | `text-title-page` | 24px / 32px | 700 (no token) |
+| Título de seção | `text-title-section` | 20px / 28px | 700 (no token) |
+| Título de card | `text-title-card` | 16px / 24px | 700 (no token) |
+| Rótulo acima do título | `text-eyebrow` | 12px / 16px, espaçamento .025em | 600 (no token) |
+| Corpo | `text-base` | 16px | normal |
+| Secundário / apoio | `text-sm` | 14px | normal |
+| Metadado / label | `text-xs` | 12px | `font-semibold` |
 
 `text-display` é o único tamanho fluido do sistema: `clamp(1.875rem, 1.25rem + 2.5vw,
 2.5rem)`. Cresce sem degrau entre 375px e 1024px, por isso **não** leva `md:`/`lg:`.
 
-Na prática você não digita essas classes — use `<Heading>` (§3).
+Na prática você não digita essas classes — use `<Heading>` e `<Eyebrow>` (§3).
 
 Regras: corpo nunca abaixo de `text-base`; linha entre 45 e 75 caracteres (`max-w-prose`
 em texto corrido); `font-bold` é ênfase, não decoração.
@@ -99,7 +106,22 @@ degraus, use o maior. → [`docs/design/espacamento-e-layout.md`](docs/design/es
 | — | `rounded-full` | — | badge, pill, avatar, campo de busca |
 | `shadow-soft` | `shadow-soft` | sombra curta | elemento apoiado (card em repouso) |
 | `shadow-card` | `shadow-card` | sombra difusa | elemento levantado (hover, flutuante) |
-| — | `duration-200` | 200ms | toda transição de cor/estado |
+| `shadow-overlay` | `shadow-overlay` | `0 0 10px rgba(0,0,0,.2)` | diálogo sobre o `bg-overlay` |
+| `blur-overlay` | `backdrop-blur-overlay` | `2px` | desfoque do fundo atrás de diálogo |
+
+Movimento e empilhamento também são papéis. **Número solto (`duration-200`, `z-40`) é
+reprovado pelo `check:tokens`**: a duração e a ordem das camadas moram num lugar só.
+
+| Token | Classe | Valor | Usar para |
+| ----- | ------ | ----- | --------- |
+| `transition-duration-fast` | `duration-fast` | 150ms | hover, foco, mudança de cor |
+| `transition-duration-base` | `duration-base` | 200ms | botão, card levantando |
+| `transition-duration-slow` | `duration-slow` | 300ms | imagem, painel abrindo |
+| `transition-duration-overlay` | `duration-overlay` | 400ms | entrada e saída de diálogo |
+| `animate-fade-in` / `animate-fade-out` | `animate-fade-in` | opacidade, 400ms | diálogo aparecendo e sumindo |
+| `z-index-dropdown` | `z-dropdown` | 30 | menu suspenso, sugestão de busca |
+| `z-index-header` | `z-header` | 40 | barra fixa do topo |
+| `z-index-overlay` | `z-overlay` | 50 | diálogo e o fundo escurecido |
 
 `.motion-lift` é uma classe marcadora: quem a usa tem o `transform` de hover cancelado
 sob `prefers-reduced-motion`. Se um componente novo se desloca no hover, marque-o.
@@ -207,6 +229,34 @@ Escolha a tag pela **estrutura do documento** — leitor de tela e buscador leem
 `tone` existe em vez de `className="text-on-brand"` porque `cn()` só concatena classes:
 duas classes de cor de texto deixariam o vencedor por conta da ordem do CSS gerado.
 
+### `Eyebrow`
+
+Rótulo curto acima de um título — a categoria do evento, o nome da seção.
+
+```tsx
+{event.category && <Eyebrow>{event.category}</Eyebrow>}
+<Heading as="h1" size="display">{event.name}</Heading>
+```
+
+Papel `text-eyebrow`, caixa alta, `text-brand-700` — o `brand-500` fica em 4.28:1 sobre
+branco, abaixo do mínimo para texto de 12px.
+
+### `TextLink`
+
+Link de texto. Para ação com cara de botão, `ButtonLink`.
+
+```tsx
+Não tem conta? <TextLink href={ROUTES.register}>Criar conta</TextLink>
+<TextLink href={item.path} tone="muted">{item.name}</TextLink>
+```
+
+| Prop | Tipo | Padrão |
+| ---- | ---- | ------ |
+| `tone` | `brand \| muted` | `brand` |
+
+`brand` é o link no meio de uma frase (`text-brand-700`). `muted` herda a cor do texto
+ao redor e só ganha a marca no hover — trilha de navegação, rodapé.
+
 ### `Button` / `ButtonLink`
 
 ```tsx
@@ -307,6 +357,23 @@ das opções amarra o `value` e o `onChange`.
   action={<ButtonLink href={ROUTES.createListing}>Novo anúncio</ButtonLink>}
 />
 ```
+
+### `FormCard`
+
+Cartão estreito e centralizado de tela de formulário único — entrar, criar conta. O
+`title` vira o `<h1>`.
+
+```tsx
+<FormCard
+  title="Entrar"
+  description="Bem-vindo de volta à Revende."
+  footer={<>Não tem conta? <TextLink href={ROUTES.register}>Criar conta</TextLink></>}
+>
+  <form onSubmit={handleSubmit} className="space-y-4">…</form>
+</FormCard>
+```
+
+Tela interna com lista ou ação no topo usa `PageHeader`, não `FormCard`.
 
 ### Estados: `Spinner` / `PageLoader` / `Alert` / `EmptyState`
 
@@ -425,12 +492,13 @@ sendo trabalho de gente — nenhum script julga hierarquia visual.
 - [ ] Zero cor hardcoded e zero paleta genérica do Tailwind (`gray-*`, `pink-*`, `red-*`)
 - [ ] Zero valor arbitrário (`p-[13px]`, `text-[#f03]`)
 - [ ] Espaçamento só nos degraus 1/2/4/6/8/12/16
-- [ ] Raio via `rounded-brand`/`rounded-full`; sombra via `shadow-soft`/`shadow-card`
+- [ ] Raio via `rounded-brand`/`rounded-full`; sombra via `shadow-soft`/`shadow-card`/`shadow-overlay`
+- [ ] Duração e camada por papel (`duration-base`, `z-header`), nunca número solto
 - [ ] Token novo entrou no `@theme` do `globals.css` (e no `theme.ts` se for lido em JS)
 
 **Componentes**
-- [ ] Reusei o primitivo em vez de recriar a marcação — em especial `Heading`, `Container`,
-      `Button`, `Card`, `Badge`, `Textfield`
+- [ ] Reusei o primitivo em vez de recriar a marcação — em especial `Heading`, `Eyebrow`,
+      `TextLink`, `FormCard`, `Container`, `Button`, `Card`, `Badge`, `Textfield`
 - [ ] Nada de sobrescrever cor/fundo de um primitivo por `className`: se faltou variação,
       adicione uma prop (`tone`, `variant`, `overlay`)
 - [ ] Componente com DTO ficou fora de `ui/`

@@ -111,7 +111,8 @@ src/
 │
 ├── components/
 │   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Container,
-│   │                        #   Heading, SegmentedControl, Price, Logo...
+│   │                        #   Heading, Eyebrow, TextLink, FormCard,
+│   │                        #   SegmentedControl, Price, Logo...
 │   ├── layout/              # Navbar, Footer
 │   ├── seo/                 # JsonLd
 │   └── listing/             # Domínio: ListingCard, ListingRow, SellerLine,
@@ -250,6 +251,7 @@ lidos em JS (`window.matchMedia`, `style` calculado). Em JSX use a classe, nunca
 | `selected`        | `rgba(232,44,79,.13)` | `selected`     |
 | `success` / `danger` / `warning` | — | novos                  |
 | `on-brand`        | `#ffffff`   | novo — texto sobre cor cheia |
+| `overlay`         | `rgba(0,0,0,.325)` | fundo do `Modal`   |
 
 Use `bg-brand-500`, `text-ink`, `text-muted`, `border-line`. **Não** use as paletas
 genéricas do Tailwind (`bg-pink-600`, `text-gray-500`) — elas fogem da marca. `text-white`
@@ -258,8 +260,14 @@ também não: existe `text-on-brand`.
 ### Outros tokens
 
 - Raio: `rounded-brand` (10px, o raio dos botões do design antigo) ou `rounded-full`.
-- Sombra: `shadow-soft`, `shadow-card`.
+- Sombra: `shadow-soft`, `shadow-card`; diálogo usa `shadow-overlay` + `backdrop-blur-overlay`.
 - Fonte: `Arial, Helvetica, sans-serif` (`mainFont` do projeto antigo), aplicada no `body`.
+  Títulos via `font-heading` (hoje a mesma família — trocar é uma linha).
+- Títulos por **papel**: `text-title-page`, `-section`, `-card`, `text-eyebrow` — o token
+  carrega tamanho, entrelinha e peso. Na prática: `<Heading>` e `<Eyebrow>`.
+- Movimento por papel: `duration-fast` (150), `-base` (200), `-slow` (300), `-overlay`
+  (400); `animate-fade-in`/`-out`. Camadas: `z-dropdown`, `z-header`, `z-overlay`.
+  `duration-200` e `z-40` reprovam no `check:tokens`.
 - Largura da página: `max-w-page` (72rem) — na prática, via `<Container>`.
 - Hero: `text-display`, único tamanho fluido (`clamp`, 30→40px). Não leva `md:`/`lg:`.
 - Logo: `public/img/logos/logo.png`, sempre via `<Logo />` — nunca `<img>` direto.
@@ -301,7 +309,8 @@ O detalhe está em `docs/design/`. O essencial, que vale para todo PR:
    Título via `<Heading>`: a tag vem da semântica, o tamanho da prop `size`.
 7. **Reuse o primitivo** em vez de recriar a marcação. Variação vira **prop** (`tone`,
    `variant`, `overlay`), nunca `className` sobrescrevendo cor ou fundo — `cn()` só
-   concatena, e quem vence passaria a depender da ordem do CSS gerado.
+   concatena, e quem vence passaria a depender da ordem do CSS gerado. Link de texto é
+   `<TextLink>`; tela de formulário único é `<FormCard>`.
 8. **Mobile-first**, sem scroll horizontal em 375px, alvo de toque ≥44px — é o tamanho
    padrão do `<Button>` (`md`). `sm` (36px) só em contexto denso de desktop.
 9. **Copy**: botão diz o resultado ("Publicar anúncio"), não o mecanismo ("Enviar").
@@ -400,8 +409,9 @@ Checklist completo: `docs/seo/checklist-seo.md`.
 Duas guardas são próprias deste projeto e ficam em `scripts/`:
 
 - **`check-design-tokens.mjs`** — reprova paleta genérica do Tailwind, `text-white`,
-  medida ou cor mágica (`p-[13px]`, `text-[#f03]`) e breakpoint desligado (`sm:`,
-  `xl:`, `2xl:`). É o `DESIGN_SYSTEM.md` §7 deixando de depender de memória.
+  medida ou cor mágica (`p-[13px]`, `text-[#f03]`), duração e camada com número solto
+  (`duration-200`, `z-40`) e breakpoint desligado (`sm:`, `xl:`, `2xl:`). É o
+  `DESIGN_SYSTEM.md` §7 deixando de depender de memória.
 - **`check-bundle-budget.mjs`** — mede o First Load JS compartilhado em gzip e reprova
   acima de **120 KB** (hoje em 103 KB). Subir o teto é decisão explícita, editando a
   constante com justificativa.

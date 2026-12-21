@@ -38,17 +38,45 @@
    */
   --color-on-brand: #ffffff;
 
+  /* Fundo escurecido atrás de diálogo — fundo do Modal do projeto antigo */
+  --color-overlay: rgba(0, 0, 0, 0.325);
+
   /* Tipografia — mainFont do projeto antigo */
   --font-sans: Arial, Helvetica, sans-serif;
+  /*
+   * Família dos títulos. Hoje é a mesma do corpo; existe para que trocar a fonte
+   * dos títulos seja editar esta linha, e não caçar `<Heading>` por `<Heading>`.
+   */
+  --font-heading: var(--font-sans);
 
   /*
-   * Único tamanho fluido da escala: o hero cresce de 30px (375px de tela) a
-   * 40px (>=1024px) sem degrau. O resto da escala é a do Tailwind, que já é em
-   * rem — ver a tabela em `docs/design/tipografia.md`.
+   * Papéis tipográficos. Cada um carrega tamanho, entrelinha e peso, então o
+   * componente usa só `text-<papel>` e a escala inteira muda daqui.
+   *
+   * `display` é o único fluido: cresce de 30px (375px de tela) a 40px (>=1024px)
+   * sem degrau, e por isso não leva `md:`/`lg:`.
    */
   --text-display: clamp(1.875rem, 1.25rem + 2.5vw, 2.5rem);
   --text-display--line-height: 1.1;
   --text-display--font-weight: 800;
+
+  --text-title-page: 1.5rem;
+  --text-title-page--line-height: 2rem;
+  --text-title-page--font-weight: 700;
+
+  --text-title-section: 1.25rem;
+  --text-title-section--line-height: 1.75rem;
+  --text-title-section--font-weight: 700;
+
+  --text-title-card: 1rem;
+  --text-title-card--line-height: 1.5rem;
+  --text-title-card--font-weight: 700;
+
+  /* Rótulo curto acima do título: categoria do evento, seção da página. */
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--font-weight: 600;
+  --text-eyebrow--letter-spacing: 0.025em;
 
   /* Raios — o design antigo usa 10px em botões, inputs e cards */
   --radius-brand: 10px;
@@ -56,6 +84,50 @@
   /* Sombras — boxShadow do projeto antigo */
   --shadow-soft: 0 1px 2px rgba(170, 166, 166, 0.44);
   --shadow-card: 0 2px 10px rgba(170, 166, 166, 0.28);
+  /* Elemento sobre o overlay (diálogo) — sombra do Modal do projeto antigo */
+  --shadow-overlay: 0 0 10px rgba(0, 0, 0, 0.2);
+
+  /* Desfoque do fundo atrás de diálogo — backdrop-filter do Modal antigo */
+  --blur-overlay: 2px;
+
+  /*
+   * Duração do movimento, por papel (`duration-fast`, `duration-base`...).
+   * Ver `docs/design/microinteracoes.md` para quando usar cada uma.
+   */
+  --transition-duration-fast: 150ms;     /* hover, foco, cor */
+  --transition-duration-base: 200ms;     /* botão, card levantando */
+  --transition-duration-slow: 300ms;     /* imagem, painel abrindo */
+  --transition-duration-overlay: 400ms;  /* entrada e saída de diálogo (Modal antigo: 0.4s) */
+
+  /* Animações de entrada e saída — emerge/disappear do projeto antigo */
+  --animate-fade-in: fade-in var(--transition-duration-overlay) ease;
+  --animate-fade-out: fade-out var(--transition-duration-overlay) ease;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * Camadas de empilhamento, por papel (`z-header`...). Número solto em `z-*`
+   * vira briga de quem coloca o maior; papel nomeado deixa a ordem num lugar só.
+   */
+  --z-index-dropdown: 30;
+  --z-index-header: 40;
+  --z-index-overlay: 50;
 
   /* Largura máxima do conteúdo — `max-w-page` no shell, Navbar e Footer. */
   --container-page: 72rem;

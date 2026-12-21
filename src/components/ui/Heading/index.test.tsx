@@ -10,7 +10,7 @@ describe('Heading', () => {
 
   it('deriva o tamanho do nível quando `size` não é dito', () => {
     render(<Heading as="h1">Título</Heading>);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-2xl');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-title-page');
   });
 
   it('permite tamanho divergente sem trocar a tag', () => {
@@ -21,7 +21,7 @@ describe('Heading', () => {
       </Heading>,
     );
     const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading).toHaveClass('text-base');
+    expect(heading).toHaveClass('text-title-card');
   });
 
   it('troca a cor por `tone`, sem duas classes de cor conflitando', () => {

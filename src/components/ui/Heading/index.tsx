@@ -5,10 +5,10 @@ export type HeadingSize = 'display' | 'page' | 'section' | 'card';
 export type HeadingTone = 'default' | 'onBrand';
 
 const SIZE_CLASSES: Record<HeadingSize, string> = {
-  display: 'text-display', // o token já carrega peso e entrelinha
-  page: 'text-2xl font-bold',
-  section: 'text-xl font-bold',
-  card: 'text-base font-bold',
+  display: 'text-display',
+  page: 'text-title-page',
+  section: 'text-title-section',
+  card: 'text-title-card',
 };
 
 const TONE_CLASSES: Record<HeadingTone, string> = {
@@ -38,7 +38,9 @@ interface HeadingProps {
  * Título de página, seção ou card.
  *
  * Separa a tag (semântica, lida por leitor de tela e por buscador) do tamanho
- * (visual). Ver `docs/design/tipografia.md`.
+ * (visual). Tamanho, entrelinha e peso de cada `size` são papéis tipográficos
+ * do `@theme` (`--text-title-*`), e a família vem de `--font-heading`: trocar a
+ * escala é editar o `globals.css`, não este arquivo. Ver `docs/design/tipografia.md`.
  *
  * `tone` existe em vez de sobrescrever a cor por `className`: `cn()` apenas
  * concatena, então duas classes de cor de texto deixariam o resultado na mão da
@@ -46,7 +48,7 @@ interface HeadingProps {
  */
 export function Heading({ as: Tag = 'h2', size, tone = 'default', className, children }: HeadingProps) {
   return (
-    <Tag className={cn(SIZE_CLASSES[size ?? DEFAULT_SIZE[Tag]], TONE_CLASSES[tone], className)}>
+    <Tag className={cn('font-heading', SIZE_CLASSES[size ?? DEFAULT_SIZE[Tag]], TONE_CLASSES[tone], className)}>
       {children}
     </Tag>
   );

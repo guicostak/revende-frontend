@@ -45,6 +45,18 @@ const REGRAS = [
     porque: 'cor só existe como token; componente nunca carrega hex',
   },
   {
+    nome: 'duração solta',
+    arquivos: 'src/**/*.tsx',
+    padrao: /\b(duration|delay)-\d+\b/,
+    porque: 'use o papel de movimento (`duration-fast`, `-base`, `-slow`, `-overlay`) do @theme',
+  },
+  {
+    nome: 'camada solta',
+    arquivos: 'src/**/*.tsx',
+    padrao: /(?<![\w-])-?z-\d+\b/,
+    porque: 'use a camada nomeada (`z-dropdown`, `z-header`, `z-overlay`) do @theme',
+  },
+  {
     nome: 'breakpoint desligado',
     arquivos: 'src/**/*.tsx',
     // Só dentro de string de classe: `sm: 'h-9'` (chave de objeto) não conta.

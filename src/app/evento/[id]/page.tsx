@@ -12,7 +12,7 @@ import {
 } from '@/common/utils';
 import { BuyButton, ListingRow } from '@/components/listing';
 import { JsonLd } from '@/components/seo';
-import { Breadcrumb, Card, EmptyState, Heading } from '@/components/ui';
+import { Breadcrumb, Card, EmptyState, Eyebrow, Heading } from '@/components/ui';
 import { loadEventPage } from './loaders/eventLoader';
 
 interface EventoPageProps {
@@ -97,11 +97,7 @@ export default async function EventoPage({ params }: EventoPageProps) {
         </div>
 
         <div className="p-6">
-          {event.category && (
-            <span className="text-xs font-semibold uppercase tracking-wide text-brand-500">
-              {event.category}
-            </span>
-          )}
+          {event.category && <Eyebrow>{event.category}</Eyebrow>}
           <Heading as="h1" size="display" className="mt-1">
             {event.name}
           </Heading>

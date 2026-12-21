@@ -32,11 +32,21 @@ existe para o clique duplo.
 
 ## Movimento
 
-| Duração | Uso |
-| ------- | --- |
-| 100–150ms | hover, foco, mudança de cor |
-| 200–300ms | card levantando, painel abrindo |
-| >400ms | praticamente nunca |
+| Classe | Duração | Uso |
+| ------ | ------- | --- |
+| `duration-fast` | 150ms | hover, foco, mudança de cor |
+| `duration-base` | 200ms | botão, card levantando |
+| `duration-slow` | 300ms | imagem, painel abrindo |
+| `duration-overlay` | 400ms | diálogo entrando e saindo (`animate-fade-in` / `-out`) |
+| — | >400ms | praticamente nunca |
+
+As durações são tokens do `@theme` (`--transition-duration-*`). Número solto
+(`duration-200`) é reprovado pelo `check:tokens`: mudar o ritmo do produto é editar
+quatro linhas, não caçar classe.
+
+O botão do projeto antigo tinha `transition: 0.7s` e **não** foi herdado: passa do limite
+de 400ms e faz o clique parecer lento. O fade de 0.4s do Modal antigo virou
+`duration-overlay`.
 
 - Anime só `transform` e `opacity` — são as duas propriedades que o browser resolve na
   GPU. Animar `width`, `height` ou `top` força layout a cada frame.
@@ -46,7 +56,7 @@ existe para o clique duplo.
 
 ## Regras neste projeto
 
-- Botão: `transition-colors duration-200`.
+- Botão: `transition-colors duration-base`. Campo e link: `duration-fast`.
 - Card: `hover:-translate-y-1 hover:shadow-card`.
 - Nada pisca, gira ou pula sem o usuário ter pedido.
 

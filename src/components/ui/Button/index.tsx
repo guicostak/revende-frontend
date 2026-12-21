@@ -33,7 +33,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 // `whitespace-nowrap`: rótulo de botão nunca quebra em duas linhas — o alvo
 // deforma e a altura fixa do tamanho passa a mentir.
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-colors duration-base disabled:cursor-not-allowed disabled:opacity-60';
 
 interface BaseProps {
   variant?: ButtonVariant;
