@@ -40,6 +40,18 @@ sem nenhum consumidor).
 "branco" seja um papel nomeado, e não um valor solto que o dark mode um dia teria que
 caçar componente por componente.
 
+### O que do tema antigo não virou token
+
+Conferido contra `guicostak/revende` (`frontend/src/common/styles/theme.tsx`):
+
+| Antigo | Valor | Por que ficou de fora |
+| ------ | ----- | --------------------- |
+| `lightMain` | `#ff2f55c7` | Nenhum consumidor no projeto antigo. Tom claro da marca hoje é `brand-50…400`. |
+| `backgroundInput` | `rgba(128,128,128,.251)` | Nenhum consumidor no projeto antigo; viveu meses no `theme.ts` sem uso e foi removido. Input usa `surface` com borda `line`. |
+
+Os dois voltam só se aparecer um uso real — e entram pelo `globals.css`, como qualquer
+token.
+
 ## Forma e profundidade
 
 - Raio: `rounded-brand` (10px, o raio dos botões do design original) ou `rounded-full`.

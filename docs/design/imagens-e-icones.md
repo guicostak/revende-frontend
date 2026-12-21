@@ -59,6 +59,17 @@ Toda imagem opcional precisa de estado sem imagem. `ListingCard` renderiza um bl
 Sempre `<Logo />` (`src/components/ui/Logo/index.tsx`), nunca `<img src="/img/logos/logo.png">`.
 O componente já trata proporção (868×250), link para a home e `aria-label`.
 
+Os arquivos são os oficiais, idênticos byte a byte aos do projeto antigo
+(`guicostak/revende`):
+
+| Arquivo | O que é | Origem no projeto antigo |
+| ------- | ------- | ------------------------ |
+| `public/img/logos/logo.png` | logo completa, `#e82c4f` sobre transparente, 868×250 | `frontend/src/assets/img/logos/logo.png` |
+| `src/app/favicon.ico` | ícone (o "R"), PNG 162×202 com extensão `.ico` | `frontend/public/favicon.ico` |
+
+Não existe versão em SVG nem variante branca oficial. Sobre fundo de cor cheia, a logo
+vermelha some: até existir uma variante oficial, não a coloque sobre `bg-brand-*`.
+
 ## Relacionados
 
 [[acessibilidade]] · [[performance-e-web-vitals]] · [[imagens-e-midia]] · [[00-mapa]]
