@@ -95,6 +95,7 @@ Duração e empilhamento são papéis nomeados, como cor:
 | `--transition-duration-slow` | `duration-slow` | 300ms |
 | `--transition-duration-overlay` | `duration-overlay` | 400ms |
 | `--animate-fade-in` / `-out` | `animate-fade-in` / `-out` | opacidade em 400ms |
+| `--animate-dropdown` | `animate-dropdown` | o mesmo fade, em 200ms, para painel suspenso |
 | `--z-index-dropdown` | `z-dropdown` | 30 |
 | `--z-index-header` | `z-header` | 40 |
 | `--z-index-overlay` | `z-overlay` | 50 |

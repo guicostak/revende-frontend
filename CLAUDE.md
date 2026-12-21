@@ -111,12 +111,13 @@ src/
 │
 ├── components/
 │   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Container,
-│   │                        #   Heading, Eyebrow, TextLink, FormCard,
-│   │                        #   SegmentedControl, Price, Logo...
-│   ├── layout/              # Navbar, Footer
+│   │                        #   Heading, Eyebrow, TextLink, FormCard, Icon,
+│   │                        #   Popover, SegmentedControl, Price, Logo...
+│   ├── layout/              # Navbar, AccountMenu, Footer
 │   ├── seo/                 # JsonLd
 │   └── listing/             # Domínio: ListingCard, ListingRow, SellerLine,
-│                            #   QuantityHint, BuyButton, ListingSearchField
+│                            #   QuantityHint, BuyButton, ListingSearchField,
+│                            #   CityPicker
 │
 ├── services/                # Camada de acesso à API — ÚNICO lugar com `fetch`
 │   ├── httpClient.ts        # fetch + token + JSON + ApiError
@@ -158,7 +159,8 @@ app/ (páginas)  →  components/  →  hooks/  →  services/  →  config/ + t
 - **Nunca** chame `fetch` fora de `services/httpClient.ts`.
 - **Nunca** monte URL de API na mão — use `API_ENDPOINTS` em `config/apiConfig.ts`.
 - **Nunca** escreva um path de rota literal (`"/login"`) — use `ROUTES` em
-  `common/constants/routes.ts`.
+  `common/constants/routes.ts`. Vitrine filtrada: `ROUTES.search({ query, city })`, com
+  os nomes de parâmetro de `SEARCH_PARAMS` (`q`, `cidade`).
 
 ### 2. Padrão "componente + hook" (herdado do projeto antigo)
 

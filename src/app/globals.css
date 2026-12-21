@@ -102,6 +102,8 @@
   /* Animações de entrada e saída — emerge/disappear do projeto antigo */
   --animate-fade-in: fade-in var(--transition-duration-overlay) ease;
   --animate-fade-out: fade-out var(--transition-duration-overlay) ease;
+  /* Painel suspenso (menu, seletor): mesmo fade, no ritmo de um painel abrindo */
+  --animate-dropdown: fade-in var(--transition-duration-base) ease-out;
 
   @keyframes fade-in {
     from {

@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { listingService, toErrorMessage } from '@/services';
+import type { SearchFilters } from '@/common/constants';
 import type { ListingDto } from '@/types';
 
 export interface HomePageData {
@@ -27,15 +28,25 @@ export const loadHomePage = cache(async (): Promise<HomePageData> => {
   }
 });
 
-/** Filtro de busca aplicado no servidor, para o HTML já sair filtrado. */
-export function filterListings(listings: ListingDto[], query: string): ListingDto[] {
+/**
+ * Filtro da vitrine aplicado no servidor, para o HTML já sair filtrado.
+ *
+ * `query` procura em nome, cidade e categoria; `city`, vindo do seletor do
+ * header, exige a cidade exata (sem diferença de caixa).
+ */
+export function filterListings(
+  listings: ListingDto[],
+  { query = '', city = '' }: SearchFilters,
+): ListingDto[] {
   const term = query.trim().toLowerCase();
-  if (!term) return listings;
+  const wantedCity = city.trim().toLowerCase();
 
-  return listings.filter((listing) =>
-    [listing.event.name, listing.event.city, listing.event.category ?? '']
+  return listings.filter((listing) => {
+    if (wantedCity && listing.event.city.trim().toLowerCase() !== wantedCity) return false;
+    if (!term) return true;
+    return [listing.event.name, listing.event.city, listing.event.category ?? '']
       .join(' ')
       .toLowerCase()
-      .includes(term),
-  );
+      .includes(term);
+  });
 }

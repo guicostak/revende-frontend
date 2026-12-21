@@ -2,17 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ROUTES } from '@/common/constants';
+import { ROUTES, SEARCH_PARAMS } from '@/common/constants';
 
 /**
  * A busca vive na URL (`?q=`), não em estado local: o resultado fica
  * compartilhável, o botão voltar funciona e o servidor consegue renderizar a
- * lista já filtrada.
+ * lista já filtrada. Buscar não apaga a cidade escolhida no seletor.
  */
 export function useListingSearchFieldHook() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const queryFromUrl = searchParams.get('q') ?? '';
+  const queryFromUrl = searchParams.get(SEARCH_PARAMS.query) ?? '';
+  const city = searchParams.get(SEARCH_PARAMS.city) ?? '';
 
   const [value, setValue] = useState(queryFromUrl);
 
@@ -24,10 +25,9 @@ export function useListingSearchFieldHook() {
   const handleSubmit = useCallback(
     (event: React.FormEvent) => {
       event.preventDefault();
-      const term = value.trim();
-      router.push(term ? `${ROUTES.home}?q=${encodeURIComponent(term)}` : ROUTES.home);
+      router.push(ROUTES.search({ query: value, city }));
     },
-    [value, router],
+    [value, city, router],
   );
 
   return { value, setValue, handleSubmit };

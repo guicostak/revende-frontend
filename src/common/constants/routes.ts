@@ -1,3 +1,14 @@
+/** Nomes dos parâmetros de busca da vitrine. Mesmos nomes no header e na home. */
+export const SEARCH_PARAMS = {
+  query: 'q',
+  city: 'cidade',
+} as const;
+
+export interface SearchFilters {
+  query?: string;
+  city?: string;
+}
+
 /** Rotas da aplicação. Use sempre estas constantes em vez de strings soltas. */
 export const ROUTES = {
   home: '/',
@@ -6,4 +17,12 @@ export const ROUTES = {
   createListing: '/anunciar',
   myListings: '/meus-anuncios',
   event: (id: number | string) => `/evento/${id}`,
+  /** Vitrine filtrada. Filtro vazio some da URL, para não existirem duas URLs do mesmo resultado. */
+  search: ({ query, city }: SearchFilters) => {
+    const params = new URLSearchParams();
+    if (query?.trim()) params.set(SEARCH_PARAMS.query, query.trim());
+    if (city?.trim()) params.set(SEARCH_PARAMS.city, city.trim());
+    const qs = params.toString();
+    return qs ? `/?${qs}` : '/';
+  },
 } as const;

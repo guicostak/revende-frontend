@@ -1,12 +1,9 @@
 'use client';
 
-import { Button } from '@/components/ui';
+import { Button, Icon } from '@/components/ui';
 import { useListingSearchFieldHook } from './hooks/useListingSearchFieldHook';
 
-/**
- * Campo de busca da home. Ilha client dentro de uma página server — o único
- * pedaço da home que precisa de interatividade.
- */
+/** Busca de ingressos do header. Leva à vitrine filtrada, em qualquer página. */
 export function ListingSearchField() {
   const { value, setValue, handleSubmit } = useListingSearchFieldHook();
 
@@ -14,19 +11,21 @@ export function ListingSearchField() {
     <form
       role="search"
       onSubmit={handleSubmit}
-      className="mt-6 flex max-w-xl items-center gap-2 rounded-full bg-surface p-2 shadow-card"
+      className="flex min-w-0 flex-1 items-center rounded-brand border border-line bg-surface transition-colors duration-fast focus-within:border-brand-500"
     >
+      <Icon name="search" size="md" className="ml-3 text-muted" />
       <input
         type="search"
         name="q"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="Buscar por evento, cidade ou categoria..."
+        placeholder="Buscar evento, artista ou cidade"
         aria-label="Buscar ingressos"
-        className="min-h-11 flex-1 rounded-full bg-transparent px-4 text-ink outline-none placeholder:text-muted"
+        enterKeyHint="search"
+        className="min-h-11 min-w-0 flex-1 bg-transparent px-2 text-ink outline-none placeholder:text-muted"
       />
-      <Button type="submit" pill>
-        Buscar
+      <Button type="submit" iconOnly aria-label="Buscar">
+        <Icon name="search" />
       </Button>
     </form>
   );

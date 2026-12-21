@@ -1,47 +1,53 @@
 'use client';
 
-import Link from 'next/link';
+import { Suspense } from 'react';
 import { ROUTES } from '@/common/constants';
-import { firstName } from '@/common/utils';
-import { Badge, Button, ButtonLink, Container, Logo } from '@/components/ui';
+import { CityPicker, ListingSearchField } from '@/components/listing';
+import { ButtonLink, Container, Logo } from '@/components/ui';
+import { AccountMenu } from '../AccountMenu';
 import { useNavbarHook } from './hooks/useNavbarHook';
 
+/**
+ * Header do site: logo, busca, cidade e conta — os elementos do header do
+ * projeto antigo, num layout só.
+ *
+ * Abaixo de `lg` a busca desce para uma linha própria de largura total (via
+ * `order-last` + `w-full`); a partir de `lg` tudo cabe numa linha. É o mesmo
+ * DOM nos três tamanhos — o antigo duplicava a marcação para mobile, tablet e
+ * desktop e escondia duas delas.
+ */
 export function Navbar() {
   const { user, isAuthenticated, handleLogout } = useNavbarHook();
 
   return (
     <header className="sticky top-0 z-header border-b border-line bg-surface/95 backdrop-blur">
-      {/*
-        `md` (44px) e não `sm` nas ações: no celular a Navbar é a única barra de
-        navegação da tela, e o alvo de toque não pode ficar abaixo de 44px.
-      */}
-      <Container className="flex min-h-16 items-center justify-between gap-4 py-2">
+      <Container className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 lg:flex-nowrap lg:gap-6">
         <Logo width={130} priority />
 
-        <nav className="flex items-center gap-2 text-sm font-semibold md:gap-4">
-          <Link href={ROUTES.home} className="hidden text-muted hover:text-brand-500 md:block">
-            Eventos
-          </Link>
+        {/*
+          Busca e cidade leem `useSearchParams`, que exige um boundary de
+          Suspense. O fallback tem a altura do campo para o header não pular
+          quando a ilha hidrata.
+        */}
+        <div className="order-last flex w-full items-center gap-2 lg:order-none lg:flex-1">
+          <Suspense fallback={<div className="h-11 flex-1 rounded-brand bg-surface-muted" />}>
+            <ListingSearchField />
+            <CityPicker />
+          </Suspense>
+        </div>
 
-          {isAuthenticated ? (
-            <>
-              <Link href={ROUTES.myListings} className="text-muted hover:text-brand-500">
-                Meus anúncios
-              </Link>
-              <ButtonLink href={ROUTES.createListing}>Quero vender</ButtonLink>
-              <Button variant="ghost" onClick={handleLogout}>
-                Sair
-              </Button>
-              {user && <Badge className="hidden md:inline-flex">{firstName(user.name)}</Badge>}
-            </>
-          ) : (
-            <>
-              <Link href={ROUTES.login} className="text-muted hover:text-brand-500">
-                Entrar
-              </Link>
-              <ButtonLink href={ROUTES.register}>Criar conta</ButtonLink>
-            </>
+        <nav aria-label="Principal" className="ml-auto flex items-center gap-2">
+          {!isAuthenticated && (
+            <ButtonLink href={ROUTES.login} variant="ghost">
+              Entrar
+            </ButtonLink>
           )}
+          {/* Rótulo curto no celular: com o logo e "Entrar", "Quero vender" não cabe em 375px. */}
+          <ButtonLink href={ROUTES.createListing}>
+            <span className="md:hidden">Vender</span>
+            <span className="hidden md:inline">Quero vender</span>
+          </ButtonLink>
+          {isAuthenticated && user && <AccountMenu name={user.name} onLogout={handleLogout} />}
         </nav>
       </Container>
     </header>

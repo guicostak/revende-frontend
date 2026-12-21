@@ -40,8 +40,8 @@ browser, então chamada pública funciona igual.
 `/` e `/evento/[id]` são Server Components. No build eles aparecem como
 `ƒ (Dynamic) server-rendered on demand` — o HTML sai completo a cada request.
 
-A interatividade virou ilha client: `ListingSearchField` (campo de busca) e `BuyButton`
-(precisa da sessão). O JS de primeira carga dessas rotas caiu de ~2 kB para 914 B.
+A interatividade virou ilha client: `ListingSearchField` e `CityPicker` (busca e cidade,
+no header) e `BuyButton` (precisa da sessão). O JS de primeira carga dessas rotas caiu de ~2 kB para 914 B.
 
 Também no lugar: `app/robots.ts`, `app/sitemap.ts` (dinâmico, lê os eventos da API),
 canonical em todas as rotas, `robots: { index: false }` nas rotas de sessão e

@@ -119,6 +119,7 @@ reprovado pelo `check:tokens`**: a duração e a ordem das camadas moram num lug
 | `transition-duration-slow` | `duration-slow` | 300ms | imagem, painel abrindo |
 | `transition-duration-overlay` | `duration-overlay` | 400ms | entrada e saída de diálogo |
 | `animate-fade-in` / `animate-fade-out` | `animate-fade-in` | opacidade, 400ms | diálogo aparecendo e sumindo |
+| `animate-dropdown` | `animate-dropdown` | opacidade, 200ms | painel suspenso abrindo (`Popover`) |
 | `z-index-dropdown` | `z-dropdown` | 30 | menu suspenso, sugestão de busca |
 | `z-index-header` | `z-header` | 40 | barra fixa do topo |
 | `z-index-overlay` | `z-overlay` | 50 | diálogo e o fundo escurecido |
@@ -407,6 +408,54 @@ que o comprador brasileiro já lê. Quando a API devolver `serviceFee`, a taxa e
 deste componente** — nunca só no checkout.
 → [`docs/negocio/transparencia-de-preco.md`](docs/negocio/transparencia-de-preco.md)
 
+### `Icon`
+
+Ícones em traço, SVG inline, `currentColor`. Sem biblioteca: são poucos, e cada um custa
+bytes em vez de um pacote no JS compartilhado.
+
+```tsx
+<Icon name="search" />                                   {/* md: 20px, em botão */}
+<Icon name="map-pin" size="sm" className="text-brand-500" />
+```
+
+Nomes: `search`, `map-pin`, `chevron-down`, `user`, `check`. Ícone novo entra no mapa
+`PATHS` do componente, no mesmo quadro de 24×24 e traço 2. É sempre decorativo
+(`aria-hidden`); botão só de ícone leva `aria-label` no botão:
+
+```tsx
+<Button type="submit" iconOnly aria-label="Buscar"><Icon name="search" /></Button>
+```
+
+`iconOnly` deixa o botão quadrado com o mesmo alvo de toque do `size` (44px no `md`).
+
+### `Popover` / `PopoverItem`
+
+Painel suspenso preso a um botão — seletor de cidade, menu da conta. Fecha com clique
+fora e com Esc (o Esc devolve o foco ao botão).
+
+```tsx
+<Popover
+  align="end"
+  onOpen={handleOpen}                       {/* busca o conteúdo só quando abre */}
+  triggerLabel="Cidade: São Paulo"
+  trigger={<><Icon name="map-pin" /> São Paulo</>}
+>
+  {(close) => (
+    <PopoverItem selected onSelect={close}>São Paulo</PopoverItem>
+  )}
+</Popover>
+```
+
+| Prop | Tipo | Padrão |
+| ---- | ---- | ------ |
+| `align` | `start \| end` | `start` |
+| `width` | `sm \| md` | `md` |
+| `triggerLabel` | nome acessível, quando o conteúdo visível não basta | — |
+
+É um *disclosure* (`aria-expanded`), não `role="menu"`: Tab percorre o painel
+normalmente. `PopoverItem` com `href` navega; sem, é botão. `selected` marca o item com
+`bg-selected` e `aria-current`.
+
 ### `Breadcrumb` · `Logo`
 
 `Breadcrumb` recebe `items: { name, path? }[]` — o último item, sem `path`, é a página
@@ -425,13 +474,26 @@ atual. Pareie sempre com `breadcrumbJsonLd`.
 | `SellerLine` | **quem está vendendo** — linha própria, copy única |
 | `QuantityHint` | estoque restante, com ênfase só quando é o último |
 | `BuyButton` | ilha client que sabe se o anúncio é do próprio usuário |
-| `ListingSearchField` | busca da home (ilha client) |
+| `ListingSearchField` | busca do header; leva a `/?q=`, mantendo a cidade |
+| `CityPicker` | seletor de cidade do header; lista só cidades com anúncio ativo, buscadas ao abrir |
 
 `SellerLine` e `QuantityHint` existem porque a mesma informação aparecia duplicada — e
 divergente — em `ListingCard` e `ListingRow`. Toda tela nova que mostrar um anúncio usa
 os dois; é assim que a regra "confiança do vendedor aparece em todo lugar" se sustenta
 sem depender de memória.
 → [`docs/negocio/confianca-do-vendedor.md`](docs/negocio/confianca-do-vendedor.md)
+
+---
+
+### Header (`@/components/layout`)
+
+`Navbar` monta logo, busca, cidade e conta num DOM só para os três tamanhos: abaixo de
+`lg` a busca desce para uma linha própria (`order-last w-full`); a partir de `lg`, tudo
+numa linha. Quem está logado vê `AccountMenu` (Meus anúncios, Anunciar, Sair) em vez de
+três botões soltos — é o que faz o header caber em 375px.
+
+Os filtros vivem na URL e têm nome fixo em `SEARCH_PARAMS` (`q`, `cidade`). Para montar o
+link, `ROUTES.search({ query, city })` — filtro vazio some da URL.
 
 ---
 
@@ -466,8 +528,8 @@ O que o projeto faz — e por que não faz mais que isso:
 
 - **Server Component é o padrão.** `'use client'` só com estado, efeito, evento de DOM
   ou context. Home e página do evento são server: o HTML sai pronto, sem JS de UI.
-- **Ilha client**, não página client: `BuyButton` e `ListingSearchField` são o pedaço
-  interativo dentro de uma página server. Envolva em `<Suspense>` o que lê
+- **Ilha client**, não página client: `BuyButton`, `ListingSearchField` e `CityPicker`
+  são o pedaço interativo dentro de uma página server. Envolva em `<Suspense>` o que lê
   `useSearchParams`, senão a página inteira vira client.
 - **CSS que o browser otimiza**: Tailwind gera classes estáticas. Sem CSS-in-JS, sem
   estilo calculado em runtime.

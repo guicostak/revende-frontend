@@ -1,8 +1,7 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { seoDescription, seoTitle } from '@/common/utils';
 import { SITE } from '@/config';
-import { ListingCard, ListingSearchField } from '@/components/listing';
+import { ListingCard } from '@/components/listing';
 import { Alert, EmptyState, Heading } from '@/components/ui';
 import { filterListings, loadHomePage } from './loaders/homeLoader';
 
@@ -16,14 +15,23 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
+/** Título da vitrine: diz o que está sendo mostrado, com busca e cidade. */
+function resultsTitle(query: string, city: string): string {
+  if (query && city) return `Resultados para "${query}" em ${city}`;
+  if (query) return `Resultados para "${query}"`;
+  if (city) return `Ingressos à venda em ${city}`;
+  return 'Ingressos à venda';
+}
+
 interface HomePageProps {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; cidade?: string }>;
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const { q = '' } = await searchParams;
+  const { q = '', cidade = '' } = await searchParams;
   const { listings, error } = await loadHomePage();
-  const results = filterListings(listings, q);
+  const results = filterListings(listings, { query: q, city: cidade });
+  const filtered = Boolean(q || cidade);
 
   return (
     <div className="space-y-12">
@@ -35,23 +43,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           O jeito simples de repassar aquele ingresso que você não vai usar — ou achar aquele
           evento esgotado.
         </p>
-
-        {/*
-          `ListingSearchField` lê a busca de `useSearchParams`, que exige um
-          boundary de Suspense para não forçar a página inteira a virar client.
-
-          O fallback tem a altura exata do campo (p-2 + alvo de toque de 44px)
-          para o hero não pular quando a ilha client hidrata.
-        */}
-        <Suspense fallback={<div className="mt-6 h-15 max-w-xl rounded-full bg-surface/40" />}>
-          <ListingSearchField />
-        </Suspense>
       </section>
 
       <section>
         <div className="mb-6 flex items-end justify-between gap-4">
           <Heading as="h2">
-            {q ? `Resultados para "${q}"` : 'Ingressos à venda'}
+            {resultsTitle(q, cidade)}
           </Heading>
           <span className="shrink-0 text-sm text-muted">{results.length} resultado(s)</span>
         </div>
@@ -67,10 +64,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {!error && results.length === 0 && (
           <EmptyState
-            title={q ? 'Nenhum ingresso encontrado' : 'Nenhum ingresso à venda no momento'}
+            title={filtered ? 'Nenhum ingresso encontrado' : 'Nenhum ingresso à venda no momento'}
             description={
-              q
-                ? 'Tente buscar por outro evento, cidade ou categoria.'
+              filtered
+                ? 'Tente outro evento, outra cidade ou "Todas as cidades" no topo da página.'
                 : 'Assim que alguém anunciar um ingresso, ele aparece aqui.'
             }
           />

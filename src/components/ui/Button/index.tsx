@@ -30,6 +30,13 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: 'h-12 px-8 text-base',
 };
 
+/** Botão só de ícone: quadrado com o mesmo alvo de toque do tamanho correspondente. */
+const ICON_ONLY_CLASSES: Record<ButtonSize, string> = {
+  sm: 'h-9 w-9',
+  md: 'h-11 w-11',
+  lg: 'h-12 w-12',
+};
+
 // `whitespace-nowrap`: rótulo de botão nunca quebra em duas linhas — o alvo
 // deforma e a altura fixa do tamanho passa a mentir.
 const BASE_CLASSES =
@@ -41,6 +48,8 @@ interface BaseProps {
   fullWidth?: boolean;
   /** Bordas totalmente arredondadas em vez do raio padrão de 10px. */
   pill?: boolean;
+  /** Só ícone, sem rótulo visível. Exige `aria-label`. */
+  iconOnly?: boolean;
 }
 
 type ButtonProps = BaseProps & React.ButtonHTMLAttributes<HTMLButtonElement>;
@@ -52,13 +61,13 @@ type ButtonLinkProps = BaseProps &
   };
 
 function buttonClasses(
-  { variant = 'primary', size = 'md', fullWidth, pill }: BaseProps,
+  { variant = 'primary', size = 'md', fullWidth, pill, iconOnly }: BaseProps,
   extra?: string,
 ) {
   return cn(
     BASE_CLASSES,
     VARIANT_CLASSES[variant],
-    SIZE_CLASSES[size],
+    iconOnly ? ICON_ONLY_CLASSES[size] : SIZE_CLASSES[size],
     pill ? 'rounded-full' : 'rounded-brand',
     fullWidth && 'w-full',
     extra,
@@ -70,6 +79,7 @@ export function Button({
   size,
   fullWidth,
   pill,
+  iconOnly,
   className,
   type = 'button',
   ...props
@@ -77,7 +87,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClasses({ variant, size, fullWidth, pill }, className)}
+      className={buttonClasses({ variant, size, fullWidth, pill, iconOnly }, className)}
       {...props}
     />
   );
@@ -89,10 +99,14 @@ export function ButtonLink({
   size,
   fullWidth,
   pill,
+  iconOnly,
   className,
   ...props
 }: ButtonLinkProps) {
   return (
-    <Link className={buttonClasses({ variant, size, fullWidth, pill }, className)} {...props} />
+    <Link
+      className={buttonClasses({ variant, size, fullWidth, pill, iconOnly }, className)}
+      {...props}
+    />
   );
 }

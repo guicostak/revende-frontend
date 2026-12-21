@@ -22,7 +22,9 @@ export function Logo({ width = 140, className, asLink = true, priority }: LogoPr
       width={width}
       height={Math.round(width * ASPECT_RATIO)}
       priority={priority}
-      className={cn('h-auto w-auto', className)}
+      // Só `h-auto`: a largura vem do atributo `width`. `w-auto` fazia a imagem
+      // assumir a largura do arquivo escolhido no srcset e ignorar a prop.
+      className={cn('h-auto max-w-full', className)}
     />
   );
 
