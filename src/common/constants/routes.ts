@@ -12,10 +12,15 @@ export interface SearchFilters {
   categoria?: string;
 }
 
+/** Parâmetro do login com a página para onde voltar depois de entrar. */
+export const LOGIN_DESTINATION_PARAM = 'destino';
+
 /** Rotas da aplicação. Use sempre estas constantes em vez de strings soltas. */
 export const ROUTES = {
   home: '/',
   login: '/login',
+  /** Login que, depois de entrar, volta para `destino` (página protegida que mandou para cá). */
+  loginTo: (destino: string) => `/login?${new URLSearchParams({ [LOGIN_DESTINATION_PARAM]: destino })}`,
   register: '/cadastro',
   createListing: '/anunciar',
   myListings: '/meus-anuncios',

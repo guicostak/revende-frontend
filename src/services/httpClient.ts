@@ -5,11 +5,14 @@ import { session } from './session';
 /** Erro de API com o status HTTP preservado, para o chamador decidir o que fazer. */
 export class ApiError extends Error {
   readonly status: number;
+  /** Erro por campo, quando a API valida o corpo (400): `{ password: 'A senha…' }`. */
+  readonly fields: Record<string, string>;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, fields: Record<string, string> = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.fields = fields;
   }
 }
 
@@ -39,13 +42,21 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
   return qs ? `${url}?${qs}` : url;
 }
 
-async function extractErrorMessage(res: Response): Promise<string> {
+async function toApiError(res: Response): Promise<ApiError> {
   try {
-    const body = (await res.json()) as { message?: string; error?: string };
-    return body.message ?? body.error ?? `Erro ${res.status}`;
+    const body = (await res.json()) as { message?: string; error?: string; fields?: unknown };
+    return new ApiError(body.message ?? body.error ?? `Erro ${res.status}`, res.status, stringFields(body.fields));
   } catch {
-    return `Erro ${res.status}`;
+    return new ApiError(`Erro ${res.status}`, res.status);
   }
+}
+
+/** Só pares texto → texto: o corpo vem de fora e não é confiável. */
+function stringFields(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+  );
 }
 
 function send(path: string, options: RequestOptions, token: string | null): Promise<Response> {
@@ -66,7 +77,7 @@ function send(path: string, options: RequestOptions, token: string | null): Prom
 
 async function parse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    throw new ApiError(await extractErrorMessage(res), res.status);
+    throw await toApiError(res);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

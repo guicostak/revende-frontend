@@ -97,7 +97,8 @@ describe('RegisterForm', () => {
       email: 'Maria@Exemplo.com',
       password: ' senha com espaço ',
     });
-    expect(setSession).toHaveBeenCalledWith(SESSAO);
+    // Recém-cadastrada, a pessoa não escolheu "manter conectado": vale o padrão, desmarcado.
+    expect(setSession).toHaveBeenCalledWith(SESSAO, false);
   });
 
   it.each([
@@ -159,10 +160,75 @@ describe('RegisterForm', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('"Entrar" no rodapé troca para o login sem e-mail', () => {
+  it('"Entrar" no rodapé troca para o login levando o e-mail já digitado', () => {
+    const { onSwitchToLogin } = renderizar();
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: ' maria@exemplo.com ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(onSwitchToLogin).toHaveBeenCalledWith('maria@exemplo.com');
+  });
+
+  it('"Entrar" sem e-mail digitado troca para o login vazio', () => {
     const { onSwitchToLogin } = renderizar();
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(onSwitchToLogin).toHaveBeenCalledWith();
+    expect(onSwitchToLogin).toHaveBeenCalledWith(undefined);
+  });
+
+  it('vindo do login, chega com o e-mail preenchido', () => {
+    render(<RegisterForm onSuccess={vi.fn()} onSwitchToLogin={vi.fn()} initialEmail="maria@exemplo.com" />);
+
+    expect(screen.getByLabelText('E-mail')).toHaveValue('maria@exemplo.com');
+  });
+
+  it.each([
+    ['nome com 121 caracteres', { nome: 'a'.repeat(121) }, 'Nome completo', 'Use no máximo 120 caracteres no nome.'],
+    ['senha só com espaços', { senha: '      ' }, 'Senha', 'A senha não pode ser só espaços.'],
+    ['senha com 73 caracteres', { senha: 'x'.repeat(73) }, 'Senha', 'Use no máximo 72 caracteres.'],
+    [
+      'senha com 37 caracteres e 73 bytes',
+      { senha: 'é'.repeat(36) + 'A' },
+      'Senha',
+      'A senha ficou longa demais: acentos e emojis ocupam mais espaço. Use uma mais curta.',
+    ],
+  ])('recusa %s com o mesmo limite do backend', (_, campos, rotulo, mensagem) => {
+    renderizar();
+    preencher(campos);
+    enviar();
+
+    expect(screen.getByLabelText(rotulo)).toHaveAccessibleDescription(mensagem);
+    expect(register).not.toHaveBeenCalled();
+  });
+
+  it('aceita senha de exatamente 72 bytes, mesmo com acentos', async () => {
+    register.mockResolvedValue(SESSAO);
+    const { onSuccess } = renderizar();
+    preencher({ senha: 'é'.repeat(36) });
+    enviar();
+
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+  });
+
+  it('erro de campo vindo da API aparece no campo, com o foco nele', async () => {
+    register.mockRejectedValue(
+      new ApiError('Alguns campos estão inválidos.', 400, { name: 'O nome deve ter no máximo 120 caracteres.' }),
+    );
+    renderizar();
+    preencher();
+    enviar();
+
+    expect(await screen.findByText('Confira os campos destacados.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome completo')).toHaveAccessibleDescription(
+      'O nome deve ter no máximo 120 caracteres.',
+    );
+    await waitFor(() => expect(screen.getByLabelText('Nome completo')).toHaveFocus());
+  });
+
+  it('vazio, o foco vai para o primeiro campo errado', async () => {
+    renderizar();
+    screen.getByRole('button', { name: 'Criar conta' }).focus();
+    enviar();
+
+    await waitFor(() => expect(screen.getByLabelText('Nome completo')).toHaveFocus());
   });
 });

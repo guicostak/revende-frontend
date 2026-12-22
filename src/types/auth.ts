@@ -18,6 +18,8 @@ export interface AuthUser {
 export interface LoginPayload {
   email: string;
   password: string;
+  /** "Manter conectado": 30 dias desde o último uso. Desmarcado, a sessão acaba ao fechar o navegador. */
+  rememberMe?: boolean;
 }
 
 export interface RegisterPayload {

@@ -1,6 +1,6 @@
 'use client';
 
-import { ROUTES } from '@/common/constants';
+import { ACCOUNT_MENU_TRIGGER_ID, ROUTES } from '@/common/constants';
 import { firstName } from '@/common/utils';
 import { Avatar, Icon, Popover, PopoverItem } from '@/components/ui';
 
@@ -21,6 +21,7 @@ export function AccountMenu({ name, onLogout }: AccountMenuProps) {
       align="end"
       width="sm"
       triggerLabel={`Conta de ${first}`}
+      triggerId={ACCOUNT_MENU_TRIGGER_ID}
       trigger={
         <>
           <Avatar name={name} size="md" />

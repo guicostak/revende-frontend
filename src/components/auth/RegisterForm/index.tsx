@@ -7,21 +7,23 @@ interface RegisterFormProps {
   /** Depois de criar a conta: fechar o modal, seguir para a página pedida... */
   onSuccess: () => void;
   /**
-   * "Entrar": no modal troca o conteúdo; na página, navega. Quando o e-mail já tem
-   * conta, recebe o e-mail digitado, para o login já vir preenchido.
+   * "Entrar": no modal troca o conteúdo; na página, navega. Recebe o e-mail já
+   * digitado, para o login vir preenchido — trocar de tela não apaga o que a pessoa fez.
    */
   onSwitchToLogin: (email?: string) => void;
+  /** E-mail já digitado no login, quando a pessoa veio de lá. */
+  initialEmail?: string;
 }
 
 /** Formulário de cadastro. Mesmo formulário no modal do header e na página `/cadastro`. */
-export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) {
-  const { values, handleChange, handleSubmit, fieldErrors, error, emailTaken, submitting, minPasswordLength } =
-    useRegisterFormHook(onSuccess);
+export function RegisterForm({ onSuccess, onSwitchToLogin, initialEmail }: RegisterFormProps) {
+  const { formRef, values, handleChange, handleSubmit, fieldErrors, error, emailTaken, submitting, minPasswordLength } =
+    useRegisterFormHook(onSuccess, initialEmail);
 
   return (
     <div>
       {/* `noValidate`: as mensagens vêm do hook, no lugar do balão nativo do navegador. */}
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
         <Textfield
           label="Nome completo"
           name="name"
@@ -72,8 +74,12 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
-        Já tem conta? <TextLink onClick={() => onSwitchToLogin()}>Entrar</TextLink>
+      <p className="mt-4 text-center text-sm text-muted">
+        Já tem conta?{' '}
+        {/* Altura de 44px: no celular, o link do rodapé é alvo de toque como um botão. */}
+        <TextLink onClick={() => onSwitchToLogin(values.email.trim() || undefined)} className="inline-flex min-h-11 items-center">
+          Entrar
+        </TextLink>
       </p>
     </div>
   );

@@ -8,6 +8,8 @@ export const STORAGE_KEYS = {
   token: 'revende_token',
   refreshToken: 'revende_refresh_token',
   user: 'revende_user',
+  /** "Manter conectado" marcado no login: "1". Ausente, a sessão acaba ao fechar o navegador. */
+  manterConectado: 'revende_manter_conectado',
   /** Cidade da vitrine escolhida pela pessoa; vazio quer dizer "todas". */
   cidadePreferida: 'revende_cidade',
 } as const;
@@ -21,6 +23,7 @@ export const API_ENDPOINTS = {
     register: '/api/auth/register',
     login: '/api/auth/login',
     refresh: '/api/auth/refresh',
+    logout: '/api/auth/logout',
   },
   categorias: '/api/categorias',
   events: {

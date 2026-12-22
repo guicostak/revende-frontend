@@ -26,7 +26,7 @@ interface AuthModalProps {
  * com segurança" fala de uma transação que ainda não está acontecendo.
  */
 export function AuthModal({ view, onViewChange, onClose, onSuccess }: AuthModalProps) {
-  // E-mail que o cadastro descobriu já ter conta: o login abre com ele preenchido.
+  // E-mail já digitado numa das telas: a outra abre com ele preenchido.
   const [knownEmail, setKnownEmail] = useState('');
 
   function handleClose() {
@@ -45,8 +45,8 @@ export function AuthModal({ view, onViewChange, onClose, onSuccess }: AuthModalP
         <LoginForm
           onSuccess={handleSuccess}
           initialEmail={knownEmail}
-          onSwitchToRegister={() => {
-            setKnownEmail('');
+          onSwitchToRegister={(email) => {
+            setKnownEmail(email ?? '');
             onViewChange('register');
           }}
         />
@@ -54,6 +54,7 @@ export function AuthModal({ view, onViewChange, onClose, onSuccess }: AuthModalP
       {view === 'register' && (
         <RegisterForm
           onSuccess={handleSuccess}
+          initialEmail={knownEmail}
           onSwitchToLogin={(email) => {
             setKnownEmail(email ?? '');
             onViewChange('login');

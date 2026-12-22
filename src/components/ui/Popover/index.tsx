@@ -30,6 +30,8 @@ interface PopoverProps {
   trigger: React.ReactNode;
   /** Nome acessível do botão, quando o conteúdo visível não basta ("Cidade: São Paulo"). */
   triggerLabel?: string;
+  /** `id` do botão, para quem precisa devolver o foco a ele (depois de entrar, no menu da conta). */
+  triggerId?: string;
   /** Lado do botão em que o painel se alinha. `end` para o que fica no canto direito. */
   align?: PopoverAlign;
   width?: PopoverWidth;
@@ -49,6 +51,7 @@ interface PopoverProps {
 export function Popover({
   trigger,
   triggerLabel,
+  triggerId,
   align = 'start',
   width = 'md',
   tone = 'neutral',
@@ -61,6 +64,7 @@ export function Popover({
     <div ref={rootRef} className="relative">
       <button
         ref={triggerRef}
+        id={triggerId}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ACCOUNT_MENU_TRIGGER_ID } from '@/common/constants';
 import { AuthModal, type AuthView } from '../AuthModal';
 
 interface OpenOptions {
@@ -30,7 +31,13 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
 
   const handleSuccess = useCallback(() => {
     setView(null);
-    if (redirectTo) router.push(redirectTo);
+    if (redirectTo) {
+      router.push(redirectTo);
+      return;
+    }
+    // O modal devolveria o foco ao "Entrar", que sumiu do header com a sessão: o foco
+    // cairia no fim da página. Vai para o menu da conta, que tomou o lugar dele.
+    requestAnimationFrame(() => document.getElementById(ACCOUNT_MENU_TRIGGER_ID)?.focus());
   }, [redirectTo, router]);
 
   const value = useMemo(() => ({ openAuthModal }), [openAuthModal]);

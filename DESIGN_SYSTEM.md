@@ -399,6 +399,12 @@ então **acessibilidade não depende de ninguém lembrar**.
 `error` pinta a borda, marca `aria-invalid` e renderiza a mensagem com `role="alert"`.
 `wrapperClassName` posiciona o campo; `className` vai no controle.
 
+O texto do campo tem **16px no celular** e 14px a partir do `md:`: abaixo de 16px o Safari
+do iPhone dá zoom na página ao focar o campo.
+
+Depois de um envio com erro, o foco vai para o primeiro campo errado:
+`focusFormField(formRef.current, 'email')` (`common/utils/focus.ts`).
+
 ### `PasswordTextfield`
 
 `Textfield` de senha com botão de mostrar/ocultar (44px, `aria-label` que troca entre
@@ -407,6 +413,12 @@ então **acessibilidade não depende de ninguém lembrar**.
 ```tsx
 <PasswordTextfield label="Senha" name="password" autoComplete="current-password" … />
 ```
+
+### `Checkbox`
+
+`<Checkbox label="Manter conectado" checked={…} onChange={…} />` — caixa de marcar com o
+rótulo clicável. A linha inteira tem 44px de altura: o alvo de toque é o rótulo junto com
+a caixa, não só o quadrado de 16px. A cor da marca vem do `accent-brand-500`.
 
 ### `Autocompletefield`
 
@@ -570,6 +582,7 @@ fora e com Esc (o Esc devolve o foco ao botão).
 | `width` | `sm \| md` | `md` |
 | `tone` | `neutral \| brand` — `brand` quando o gatilho é o próprio filtro (cidade no header) | `neutral` |
 | `triggerLabel` | nome acessível, quando o conteúdo visível não basta | — |
+| `triggerId` | `id` do botão, para devolver o foco a ele (menu da conta, depois de entrar) | — |
 
 É um *disclosure* (`aria-expanded`), não `role="menu"`: Tab percorre o painel
 normalmente. `PopoverItem` com `href` navega; sem, é botão. `selected` marca o item com
@@ -600,8 +613,8 @@ branca para fundo escuro (rodapé) — o arquivo é um só, clareado por filtro.
 | Componente | Quando usar |
 | ---------- | ----------- |
 | `AuthModalProvider` + `useAuthModal()` | no layout raiz; `openAuthModal('login' \| 'register', { redirectTo? })` abre o modal de qualquer lugar |
-| `AuthModal` | entrar/criar conta num `Modal`; trocar entre os dois troca o conteúdo do mesmo modal; e-mail já cadastrado vira login com o e-mail preenchido |
-| `LoginForm` / `RegisterForm` | o formulário em si, com `onSuccess` e `onSwitchTo…`; o mesmo no modal e nas rotas de reserva |
+| `AuthModal` | entrar/criar conta num `Modal`; trocar entre os dois troca o conteúdo do mesmo modal e leva o e-mail já digitado, nos dois sentidos |
+| `LoginForm` / `RegisterForm` | o formulário em si, com `onSuccess` e `onSwitchTo…`; o mesmo no modal e nas rotas de reserva. O login tem "Manter conectado", **desmarcado** por padrão |
 
 ### Anúncio (`@/components/listing`)
 

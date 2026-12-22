@@ -7,3 +7,4 @@ export * from './text';
 export * from './cidades';
 export * from './geo';
 export * from './validation';
+export * from './focus';

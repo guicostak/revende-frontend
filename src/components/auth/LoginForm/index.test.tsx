@@ -93,8 +93,8 @@ describe('LoginForm', () => {
     fireEvent.click(botaoEntrar());
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
-    expect(login).toHaveBeenCalledWith({ email: 'Maria@Exemplo.com', password: ' Senha Com Espaço ' });
-    expect(setSession).toHaveBeenCalledWith(SESSAO);
+    expect(login).toHaveBeenCalledWith({ email: 'Maria@Exemplo.com', password: ' Senha Com Espaço ', rememberMe: false });
+    expect(setSession).toHaveBeenCalledWith(SESSAO, false);
   });
 
   it('enquanto entra, trava o botão e troca o rótulo — dois cliques são um login só', async () => {
@@ -156,10 +156,69 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: /Continuar com Google/ })).toBeDisabled();
   });
 
-  it('"Criar conta" troca para o cadastro', () => {
+  it('"Criar conta" troca para o cadastro levando o e-mail já digitado', () => {
     const { onSwitchToRegister } = renderizar();
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: ' maria@exemplo.com ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
-    expect(onSwitchToRegister).toHaveBeenCalled();
+    expect(onSwitchToRegister).toHaveBeenCalledWith('maria@exemplo.com');
+  });
+
+  it('"Manter conectado" começa desmarcado; marcado, vai para a API e para a sessão', async () => {
+    login.mockResolvedValue(SESSAO);
+    const { onSuccess } = renderizar();
+    const caixa = screen.getByRole('checkbox', { name: 'Manter conectado' });
+    expect(caixa).not.toBeChecked();
+
+    preencher();
+    fireEvent.click(caixa);
+    fireEvent.click(botaoEntrar());
+
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+    expect(login).toHaveBeenCalledWith(expect.objectContaining({ rememberMe: true }));
+    expect(setSession).toHaveBeenCalledWith(SESSAO, true);
+  });
+
+  it('senha só com espaços é recusada antes de ir à API', () => {
+    renderizar();
+    preencher({ senha: '      ' });
+    fireEvent.click(botaoEntrar());
+
+    expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('Digite a sua senha para entrar.');
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  it('com erro no formulário, o foco vai para o primeiro campo errado', async () => {
+    renderizar();
+    preencher({ email: 'maria@' });
+    fireEvent.click(botaoEntrar());
+
+    await waitFor(() => expect(screen.getByLabelText('E-mail')).toHaveFocus());
+  });
+
+  it('com a senha errada, o foco volta para a senha', async () => {
+    login.mockRejectedValue(new ApiError('E-mail ou senha inválidos.', 401));
+    renderizar();
+    preencher();
+    fireEvent.click(botaoEntrar());
+
+    await screen.findByRole('alert');
+    await waitFor(() => expect(screen.getByLabelText('Senha')).toHaveFocus());
+  });
+
+  it('tentativas demais mostram o tempo de espera que a API mandou', async () => {
+    const mensagem = 'Muitas tentativas de entrar. Espere 15 minutos e tente de novo, ou redefina a senha.';
+    login.mockRejectedValue(new ApiError(mensagem, 429));
+    renderizar();
+    preencher();
+    fireEvent.click(botaoEntrar());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(mensagem);
+  });
+
+  it('o link do rodapé tem altura de alvo de toque', () => {
+    renderizar();
+    // O jsdom não aplica CSS: aqui a classe é o contrato (44px no celular).
+    expect(screen.getByRole('button', { name: 'Criar conta' })).toHaveClass('min-h-11');
   });
 });

@@ -21,7 +21,9 @@ export function validateLogin({ email, password }: LoginValues): LoginFieldError
   if (!trimmed) errors.email = 'Digite o seu e-mail para entrar.';
   else if (!isValidEmail(trimmed)) errors.email = 'Informe um e-mail válido, como voce@exemplo.com.';
 
-  if (!password) errors.password = 'Digite a sua senha para entrar.';
+  // Só espaços nunca é senha: o cadastro não aceita. Melhor dizer aqui do que ir à API
+  // e voltar com um erro genérico.
+  if (!password.trim()) errors.password = 'Digite a sua senha para entrar.';
 
   return errors;
 }
@@ -36,6 +38,7 @@ export function validateLogin({ email, password }: LoginValues): LoginFieldError
 export function loginErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return 'E-mail ou senha incorretos. Confira os dados e tente novamente.';
+    // 429: a API já diz quanto tempo esperar.
     return error.message || 'Não foi possível entrar agora. Tente novamente em instantes.';
   }
   return 'Não foi possível conectar agora. Verifique sua internet e tente novamente.';

@@ -8,8 +8,9 @@ import { type AutocompleteOption, useAutocompleteHook } from './hooks/useAutocom
 export type { AutocompleteOption };
 
 // `min-h-11`: 44px, o mesmo alvo de toque do botão. A cor da borda fica fora daqui.
+// 16px no celular: abaixo disso o Safari do iPhone dá zoom na página ao focar o campo.
 const CONTROL_CLASSES =
-  'min-h-11 w-full rounded-brand border bg-surface px-4 py-2.5 text-sm text-ink outline-none transition-colors duration-fast placeholder:text-muted/70 disabled:bg-surface-muted disabled:text-muted';
+  'min-h-11 w-full rounded-brand border bg-surface px-4 py-2.5 text-base text-ink md:text-sm outline-none transition-colors duration-fast placeholder:text-muted/70 disabled:bg-surface-muted disabled:text-muted';
 
 /**
  * Uma cor de borda por estado, nunca duas: com `border-line` e `border-danger` juntas,

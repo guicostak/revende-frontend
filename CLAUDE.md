@@ -156,7 +156,7 @@ src/
 │   └── evento/[id]/{page.tsx,loaders/}   # server + generateMetadata + JSON-LD
 │
 ├── components/
-│   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Avatar, Container,
+│   ├── ui/                  # Primitivos: Button, Field, Checkbox, Card, Badge, Avatar, Container,
 │   │                        #   Heading, Eyebrow, TextLink, FormCard, Icon,
 │   │                        #   Popover, SegmentedControl, Price, Logo, Section, ScrollRow...
 │   ├── layout/              # Navbar, AccountMenu, Footer
@@ -275,7 +275,14 @@ O `fetcher` **precisa** estar em `useCallback`, senão a busca dispara a cada re
   pelas chaves de `STORAGE_KEYS`.
 - Token é injetado automaticamente pelo `httpClient`. Não passe `Authorization` na mão.
 - Página protegida usa `useRequireAuth()` e renderiza `<PageLoader />` enquanto
-  `checking` for `true`.
+  `checking` for `true`. Sem sessão, vai para `ROUTES.loginTo(página)`, e o login volta
+  para ela (`?destino=`, conferido por `safeRedirectPath` — nada de mandar para fora).
+  Quem clicou em "Sair" vai para a home.
+- **Manter conectado** (decisão de 2026-12-22), desmarcado por padrão. Marcado: 30 dias
+  desde o último uso. Desmarcado: a sessão acaba ao fechar o navegador — um cookie sem
+  validade marca o navegador aberto, e sessão sem ele é descartada e revogada ao voltar
+  (`session.discardIfBrowserWasClosed`). No servidor, a desmarcada vence em 1 dia sem uso.
+- "Sair" revoga a sessão no servidor (`POST /api/auth/logout`), não só apaga daqui.
 - `localStorage` só via `common/utils/storage.ts` (o servidor não tem `window`).
 - **Entrar e criar conta são modal**, não tela: `useAuthModal().openAuthModal(...)`.
   `/login` e `/cadastro` ficam como reserva. → `docs/design/heuristicas-ux.md`
@@ -569,6 +576,12 @@ reserva o lugar de cada uma:
   localização" do seletor; `/api/cidades/mais-proxima` acha o município no nosso servidor
   (base pública de coordenadas), sem mandar a posição a terceiros, e só filtra se houver
   ingresso naquela cidade. A escolha fica em `STORAGE_KEYS.cidadePreferida`.
+- **Sessão e login** (revisão de 2026-12-22): a API bloqueia 15 minutos depois de 5 senhas
+  erradas para o mesmo e-mail e o mesmo IP (429 com a espera na mensagem). A contagem fica
+  na memória do servidor: some quando ele reinicia, e não se divide entre instâncias —
+  com mais de uma, passa para o banco ou um Redis. O access token continua valendo até 1h
+  depois de sair ou de a conta ser bloqueada; conta bloqueada recebe a mesma mensagem de
+  senha errada (dizer "bloqueada" é decisão de produto em aberto).
 - **Recuperação de senha**: o backend já tem `POST /api/auth/forgot-password` e
   `/reset-password` (branch `feat/recuperacao-de-senha`). Faltam as telas
   `/esqueci-senha` e `/redefinir-senha`; o botão no login está desabilitado, "Em breve".

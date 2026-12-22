@@ -115,6 +115,17 @@ describe('erros', () => {
     });
   });
 
+  it('guarda o erro por campo da validação, e só o que for texto', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ message: 'Alguns campos estão inválidos.', fields: { password: 'Curta demais.', bad: 3 } }, 400),
+    );
+
+    await expect(httpClient.post('/api/auth/register', {})).rejects.toMatchObject({
+      status: 400,
+      fields: { password: 'Curta demais.' },
+    });
+  });
+
   it('aceita `error` além de `message` no corpo', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ error: 'Dados inválidos' }, 400));
 
