@@ -577,11 +577,13 @@ reserva o lugar de cada uma:
   (base pública de coordenadas), sem mandar a posição a terceiros, e só filtra se houver
   ingresso naquela cidade. A escolha fica em `STORAGE_KEYS.cidadePreferida`.
 - **Sessão e login** (revisão de 2026-12-22): a API bloqueia 15 minutos depois de 5 senhas
-  erradas para o mesmo e-mail e o mesmo IP (429 com a espera na mensagem). A contagem fica
-  na memória do servidor: some quando ele reinicia, e não se divide entre instâncias —
-  com mais de uma, passa para o banco ou um Redis. O access token continua valendo até 1h
-  depois de sair ou de a conta ser bloqueada; conta bloqueada recebe a mesma mensagem de
-  senha errada (dizer "bloqueada" é decisão de produto em aberto).
+  erradas para o mesmo e-mail e o mesmo IP — 429, "Muitas tentativas de entrar. Tente
+  novamente mais tarde.", sem dizer quanto falta. A contagem fica no banco. O access token
+  continua valendo até 1h depois de sair.
+- **Conta bloqueada** (`status = BLOCKED` no backend): nada no sistema bloqueia uma conta
+  hoje — não há motivo definido, tela de moderação nem quem decida; só dá para mudar
+  direto no banco. Conta assim recebe a mesma mensagem de senha errada. Fica para quando
+  houver moderação (fraude, denúncia).
 - **Recuperação de senha**: o backend já tem `POST /api/auth/forgot-password` e
   `/reset-password` (branch `feat/recuperacao-de-senha`). Faltam as telas
   `/esqueci-senha` e `/redefinir-senha`; o botão no login está desabilitado, "Em breve".

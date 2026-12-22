@@ -206,14 +206,15 @@ describe('LoginForm', () => {
     await waitFor(() => expect(screen.getByLabelText('Senha')).toHaveFocus());
   });
 
-  it('tentativas demais mostram o tempo de espera que a API mandou', async () => {
-    const mensagem = 'Muitas tentativas de entrar. Espere 15 minutos e tente de novo, ou redefina a senha.';
-    login.mockRejectedValue(new ApiError(mensagem, 429));
+  it('tentativas demais pedem para tentar mais tarde, sem cronômetro', async () => {
+    login.mockRejectedValue(new ApiError('Muitas tentativas de entrar. Espere 15 minutos.', 429));
     renderizar();
     preencher();
     fireEvent.click(botaoEntrar());
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(mensagem);
+    const alerta = await screen.findByRole('alert');
+    expect(alerta).toHaveTextContent('Muitas tentativas de entrar. Tente novamente mais tarde.');
+    expect(alerta).not.toHaveTextContent('minutos');
   });
 
   it('o link do rodapé tem altura de alvo de toque', () => {

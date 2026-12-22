@@ -38,7 +38,9 @@ export function validateLogin({ email, password }: LoginValues): LoginFieldError
 export function loginErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return 'E-mail ou senha incorretos. Confira os dados e tente novamente.';
-    // 429: a API já diz quanto tempo esperar.
+    // Sem dizer quanto falta: quem esqueceu a senha só precisa saber que é para tentar
+    // depois, e quem está adivinhando não ganha cronômetro. Mesma frase da API.
+    if (error.status === 429) return 'Muitas tentativas de entrar. Tente novamente mais tarde.';
     return error.message || 'Não foi possível entrar agora. Tente novamente em instantes.';
   }
   return 'Não foi possível conectar agora. Verifique sua internet e tente novamente.';
