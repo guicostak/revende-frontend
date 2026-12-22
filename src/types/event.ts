@@ -1,3 +1,5 @@
+import type { Parceiro } from './parceiro';
+
 export interface EventDto {
   id: number;
   name: string;
@@ -8,13 +10,11 @@ export interface EventDto {
   city: string;
   category?: string;
   imageUrl?: string;
+  /** Plataforma que emitiu o ingresso. Ausente em evento cadastrado antes de ela ser exigida. */
+  parceiro?: Parceiro;
+  /** Falso quando o evento não tem plataforma que permita a troca de titular. */
+  aceitaAnuncio?: boolean;
 }
-
-/**
- * `categoria` é o slug de uma [[Categoria]]; a API grava o nome em `category`, que é o
- * que volta na resposta. `city` vai na grafia oficial do IBGE.
- */
-export type CreateEventPayload = Omit<EventDto, 'id' | 'category'> & { categoria: string };
 
 /**
  * Type alias (e não interface) de propósito: só assim o objeto é aceito como

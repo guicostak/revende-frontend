@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from '@/config';
-import type { CreateEventPayload, EventDto, EventFilters, PageDto } from '@/types';
+import type { EventDto, EventFilters, PageDto } from '@/types';
 import { httpClient } from './httpClient';
 
 export const eventService = {
@@ -8,7 +8,4 @@ export const eventService = {
     httpClient.get<PageDto<EventDto>>(API_ENDPOINTS.events.list, { query: filters }),
 
   getById: (id: number) => httpClient.get<EventDto>(API_ENDPOINTS.events.byId(id)),
-
-  create: (payload: CreateEventPayload) =>
-    httpClient.post<EventDto>(API_ENDPOINTS.events.list, payload),
 };

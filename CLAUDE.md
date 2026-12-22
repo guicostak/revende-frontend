@@ -557,9 +557,8 @@ reserva o lugar de cada uma:
 - **Telefone**: saiu do cadastro (fricção). A API aceita; volta quando for usado — no
   anúncio ou no perfil de quem vende.
 - **Cidade é texto, sem tabela** (decisão de 2026-12-22): o backend guarda só o nome, e a
-  padronização é do front — `CidadeField` só aceita município do IBGE, e o envio de
-  `/anunciar` confere de novo (`cidadeParaEnvio`). Se o IBGE estiver fora, o texto passa
-  como digitado. A UF não é guardada, e há 232 nomes repetidos entre estados.
+  padronização é do front — `CidadeField` só aceita município do IBGE. Se o IBGE estiver
+  fora, o texto passa como digitado. A UF não é guardada, e há 232 nomes repetidos entre estados.
 - **Categoria**: uma por evento, escolhida da lista de `GET /api/categorias`; o evento
   envia o slug em `categoria`. Lista revista em 2026-12-22 contra Sympla, Eventim e
   Ingresso.com (V8 do backend; critério na nota `Categoria` de lá): Shows, Festivais,
@@ -570,6 +569,15 @@ reserva o lugar de cada uma:
   (`CategoriaCard/helpers/apresentacao.ts`); categoria nova sem elas sai com o fundo da marca.
   Categoria sem anúncio aparece do mesmo jeito e leva a uma vitrine vazia — falta a API
   dizer quantos eventos cada uma tem.
+- **Quem vende não cria evento** (decisão de 2026-12-22): o `/anunciar` só oferece os eventos
+  do catálogo, e o catálogo é nosso. Evento que falta não tem pedido nem tela ainda. A API
+  ainda aceita `POST /api/events` de qualquer conta (RN-010 no backend).
+- **Plataforma do ingresso** (decisão de 2026-12-22): todo evento diz onde o ingresso foi
+  emitido (`parceiro` no evento). Plataforma fora da lista de parceiros não tem revenda — sem
+  ela a garantia não confere a troca de titular. No `/anunciar`, evento sem plataforma que
+  aceite revenda (`aceitaAnuncio: false`) é avisado ao ser escolhido e trava o envio
+  (`helpers/plataformaDoEvento.ts`). Na tela é "Ingresso emitido pela Sympla", nunca
+  "parceira". Regras por plataforma: nota `Parceiros e transferência do ingresso` do backend.
 - **Cidade da vitrine**: `CityPicker` no header, como na Sympla. A cidade é escolha da
   pessoa (decisão de 2026-12-22): o site **não** pede a localização sozinho — o pedido do
   navegador logo na chegada piorava a primeira impressão. Ela fica no botão "Usar minha

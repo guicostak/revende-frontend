@@ -1,22 +1,12 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/common/constants';
-import { toIsoDate } from '@/common/utils';
 import { useAsync, useForm, useRequireAuth } from '@/hooks';
-import { CIDADE_FORA_DA_LISTA } from '@/components/listing';
-import { categoriaService, eventService, listingService, localidadeService, toErrorMessage } from '@/services';
+import { eventService, listingService, toErrorMessage } from '@/services';
 import type { TicketType } from '@/types';
-import { cidadeParaEnvio } from '../helpers/cidadeParaEnvio';
-
-export type EventMode = 'existing' | 'new';
-
-/** Opções do seletor de origem do evento, na ordem em que aparecem. */
-export const EVENT_MODE_OPTIONS = [
-  { value: 'existing', label: 'Evento existente' },
-  { value: 'new', label: 'Criar novo evento' },
-] as const satisfies readonly { value: EventMode; label: string }[];
+import { motivoParaNaoAnunciar, plataformaDoEvento } from '../helpers/plataformaDoEvento';
 
 const INITIAL_LISTING = {
   eventId: '',
@@ -26,19 +16,10 @@ const INITIAL_LISTING = {
   description: '',
 };
 
-const INITIAL_EVENT = {
-  name: '',
-  date: '',
-  venue: '',
-  city: '',
-  categoria: '',
-  imageUrl: '',
-  description: '',
-};
-
 /**
- * Fluxo de publicação de anúncio: escolhe (ou cria) o evento e então cria o
- * listing. Também garante que a página só é usada por quem está logado.
+ * Fluxo de publicação de anúncio: escolhe um evento do catálogo e cria o anúncio.
+ * Quem vende não cadastra evento — o catálogo é nosso (decisão de 2026-12-22).
+ * Também garante que a página só é usada por quem está logado.
  */
 export function useAnunciarHook() {
   const router = useRouter();
@@ -52,42 +33,19 @@ export function useAnunciarHook() {
   );
   const { data: events } = useAsync(fetchEvents, { initialData: [] });
 
-  const fetchCategorias = useCallback(() => categoriaService.listar(), []);
-  const {
-    data: categorias,
-    loading: carregandoCategorias,
-    error: erroCategorias,
-  } = useAsync(fetchCategorias, { initialData: [] });
-
-  const [mode, setMode] = useState<EventMode>('existing');
   const [ticketType, setTicketType] = useState<TicketType>('INTEIRA');
   const listingForm = useForm(INITIAL_LISTING);
-  const eventForm = useForm(INITIAL_EVENT);
-  const { setField: setEventField } = eventForm;
-  const setCidadeDoEvento = useCallback((cidade: string) => setEventField('city', cidade), [setEventField]);
+
+  // Sem plataforma que permita a troca de titular, não há anúncio: dito ao escolher o
+  // evento, e não só depois de preencher tudo.
+  const eventoEscolhido = useMemo(
+    () => (events ?? []).find((event) => String(event.id) === listingForm.values.eventId),
+    [events, listingForm.values.eventId],
+  );
+  const bloqueioDoEvento = motivoParaNaoAnunciar(eventoEscolhido);
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  const resolveEventId = useCallback(async (): Promise<number> => {
-    if (mode === 'existing') {
-      const id = Number(listingForm.values.eventId);
-      if (!id) throw new Error('Selecione um evento');
-      return id;
-    }
-
-    // A cidade é texto no backend: a padronização com o IBGE acontece aqui, no envio.
-    const cidades = await localidadeService.cidades().catch(() => null);
-    const city = cidadeParaEnvio(cidades, eventForm.values.city);
-    if (!city) throw new Error(CIDADE_FORA_DA_LISTA);
-
-    const created = await eventService.create({
-      ...eventForm.values,
-      city,
-      date: toIsoDate(eventForm.values.date),
-    });
-    return created.id;
-  }, [mode, listingForm.values.eventId, eventForm.values]);
 
   const handleSubmit = useCallback(
     async (event: React.FormEvent) => {
@@ -95,10 +53,12 @@ export function useAnunciarHook() {
       setError(null);
       setSubmitting(true);
       try {
-        const { originalPrice, price, quantity, description } = listingForm.values;
+        const { eventId, originalPrice, price, quantity, description } = listingForm.values;
+        if (!Number(eventId)) throw new Error('Selecione um evento');
+        if (bloqueioDoEvento) throw new Error(bloqueioDoEvento);
 
         await listingService.create({
-          eventId: await resolveEventId(),
+          eventId: Number(eventId),
           ticketType,
           originalPrice: Number(originalPrice),
           price: Number(price),
@@ -113,22 +73,17 @@ export function useAnunciarHook() {
         setSubmitting(false);
       }
     },
-    [listingForm.values, resolveEventId, ticketType, router],
+    [listingForm.values, bloqueioDoEvento, ticketType, router],
   );
 
   return {
     checking,
     events: events ?? [],
-    categorias: categorias ?? [],
-    carregandoCategorias,
-    erroCategorias: erroCategorias !== null,
-    mode,
-    setMode,
+    plataformaDoEventoEscolhido: plataformaDoEvento(eventoEscolhido),
+    bloqueioDoEvento,
     ticketType,
     setTicketType,
     listingForm,
-    eventForm,
-    setCidadeDoEvento,
     error,
     submitting,
     handleSubmit,

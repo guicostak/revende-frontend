@@ -445,10 +445,13 @@ Alterna entre duas ou três opções exclusivas que valem ser vistas ao mesmo te
 
 ```tsx
 <SegmentedControl
-  label="Origem do evento"
-  options={EVENT_MODE_OPTIONS}
-  value={mode}
-  onChange={setMode}
+  label="Período"
+  options={[
+    { value: 'semana', label: 'Esta semana' },
+    { value: 'mes', label: 'Este mês' },
+  ]}
+  value={periodo}
+  onChange={setPeriodo}
 />
 ```
 
@@ -630,7 +633,7 @@ branca para fundo escuro (rodapé) — o arquivo é um só, clareado por filtro.
 | `CityPicker` | cidade da vitrine no header, no estilo da Sympla (pino e nome na cor da marca). Lista só cidades com anúncio ativo, buscadas ao abrir; "Usar minha localização" no topo. Nunca pede a localização sozinho: a cidade é escolha da pessoa |
 | `CategoriaCard` | entrada por tipo de evento na home ("Explore por categoria"), como as coleções da Sympla: cartão vertical (4:5) com foto, degradê escuro, nome, frase e seta; o cartão inteiro é o link. Vai dentro de um `ScrollRow`. Com mouse, a frase aparece ao passar por cima (ou pelo Tab), a foto aproxima e a seta anda; no toque a frase fica sempre à vista. Foto e frase em `helpers/apresentacao.ts`; categoria sem as duas sai em `bg-brand-700` |
 | `LocalEData` | onde e quando de um evento, cada um com o seu ícone (pino e calendário), como na Sympla: "Teatro Guaíra · Curitiba" e "Sáb, 30 jan 2027 · 20h" (`dataDoEvento`). Em todo lugar que mostra um evento: cards, banner, linha de anúncio, página do evento. `tone="inverse"` sobre foto ou faixa escura. Sem UF: o evento não guarda |
-| `CidadeField` | cidade de um formulário (`/anunciar`): sugere os municípios do IBGE com a UF e, ao sair do campo, troca "sao paulo" por "São Paulo"; texto fora da lista mostra "Escolha uma cidade da lista." A lista só é pedida no foco |
+| `CidadeField` | cidade de um formulário (sem uso desde que o `/anunciar` deixou de criar evento; volta no perfil): sugere os municípios do IBGE com a UF e, ao sair do campo, troca "sao paulo" por "São Paulo"; texto fora da lista mostra "Escolha uma cidade da lista." A lista só é pedida no foco |
 
 `SellerLine` e `QuantityHint` existem porque a mesma informação aparecia duplicada — e
 divergente — em `ListingCard` e `ListingRow`. Toda tela nova que mostrar um anúncio usa
