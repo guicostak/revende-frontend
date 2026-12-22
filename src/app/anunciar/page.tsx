@@ -12,6 +12,7 @@ import {
   Selectfield,
   Textareafield,
   Textfield,
+  Container,
 } from '@/components/ui';
 import { TICKET_TYPES } from '@/types';
 import { useAnunciarHook, EVENT_MODE_OPTIONS } from './hooks/useAnunciarHook';
@@ -34,7 +35,7 @@ export default function AnunciarPage() {
   if (checking) return <PageLoader />;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <Container className="max-w-2xl py-8">
       <PageHeader
         title="Anunciar ingresso"
         description="Publique seu ingresso para revenda. Defina o preço e os detalhes."
@@ -183,6 +184,6 @@ export default function AnunciarPage() {
           {submitting ? 'Publicando...' : 'Publicar anúncio'}
         </Button>
       </form>
-    </div>
+    </Container>
   );
 }

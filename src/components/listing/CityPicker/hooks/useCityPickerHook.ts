@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ROUTES, SEARCH_PARAMS } from '@/common/constants';
 import { useAsync } from '@/hooks';
 import { listingService } from '@/services';
-import { citiesWithListings, filterCities } from '../helpers/cities';
+import { filterCities } from '../helpers/cities';
 
 /**
  * Seletor de cidade do header.
@@ -22,10 +22,7 @@ export function useCityPickerHook() {
 
   const [filter, setFilter] = useState('');
 
-  const fetchCities = useCallback(
-    async () => citiesWithListings(await listingService.list()),
-    [],
-  );
+  const fetchCities = useCallback(() => listingService.cities(), []);
   const { data, loading, error, reload } = useAsync(fetchCities, {
     immediate: false,
     initialData: undefined,

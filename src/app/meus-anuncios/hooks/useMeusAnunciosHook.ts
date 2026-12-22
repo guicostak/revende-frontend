@@ -8,7 +8,10 @@ import { listingService, toErrorMessage } from '@/services';
 export function useMeusAnunciosHook() {
   const { checking } = useRequireAuth();
 
-  const fetchMyListings = useCallback(() => listingService.listMine(), []);
+  const fetchMyListings = useCallback(
+    async () => (await listingService.listMine({ size: 60 })).content,
+    [],
+  );
   const { data, loading, error, reload } = useAsync(fetchMyListings, {
     immediate: !checking,
     initialData: [],

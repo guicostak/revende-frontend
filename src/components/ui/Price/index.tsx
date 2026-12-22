@@ -35,7 +35,7 @@ export function Price({ price, originalPrice, size = 'md', className }: PricePro
       )}
 
       <span className="flex items-center gap-2">
-        <span className={cn('font-extrabold leading-none text-ink', CURRENT_CLASSES[size])}>
+        <span className={cn('font-heading font-extrabold leading-none text-ink', CURRENT_CLASSES[size])}>
           {formatBRL(price)}
         </span>
         {discount > 0 && (

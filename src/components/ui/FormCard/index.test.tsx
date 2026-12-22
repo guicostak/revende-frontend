@@ -20,4 +20,14 @@ describe('FormCard', () => {
     const { container } = render(<FormCard title="Entrar">conteúdo</FormCard>);
     expect(container.querySelectorAll('p')).toHaveLength(0);
   });
+
+  it('mostra o apoio ao lado e a versão curta só no celular', () => {
+    render(
+      <FormCard title="Entrar" aside={<p>painel</p>} notice={<p>linha curta</p>}>
+        conteúdo
+      </FormCard>,
+    );
+    expect(screen.getByText('painel').closest('aside')).toHaveClass('hidden', 'md:block');
+    expect(screen.getByText('linha curta').parentElement).toHaveClass('md:hidden');
+  });
 });

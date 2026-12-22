@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeEvent, makeListing } from '@/test/factories';
+import { makeListing } from '@/test/factories';
+import type { ListingDto, PageDto } from '@/types';
 
 const list = vi.fn();
 vi.mock('@/services', async () => {
@@ -7,71 +8,68 @@ vi.mock('@/services', async () => {
   return { ...actual, listingService: { list } };
 });
 
-const { filterListings, loadHomePage } = await import('./homeLoader');
+const { loadHomePage } = await import('./homeLoader');
 
-describe('filterListings', () => {
-  const listings = [
-    makeListing({ id: 1, event: makeEvent({ name: 'Festival de Verão', city: 'São Paulo', category: 'Festival' }) }),
-    makeListing({ id: 2, event: makeEvent({ id: 2, name: 'Show da Virada', city: 'Rio de Janeiro', category: 'Show' }) }),
-  ];
-
-  it('devolve tudo quando a busca está vazia ou só com espaços', () => {
-    expect(filterListings(listings, { query: '' })).toHaveLength(2);
-    expect(filterListings(listings, { query: '   ' })).toHaveLength(2);
-  });
-
-  it('busca por nome do evento, ignorando caixa', () => {
-    expect(filterListings(listings, { query: 'festival' })).toHaveLength(1);
-    expect(filterListings(listings, { query: 'VIRADA' })[0].id).toBe(2);
-  });
-
-  it('busca por cidade e por categoria', () => {
-    expect(filterListings(listings, { query: 'rio de janeiro' })[0].id).toBe(2);
-    expect(filterListings(listings, { query: 'show' })).toHaveLength(1);
-  });
-
-  it('restringe à cidade escolhida no header, ignorando caixa', () => {
-    expect(filterListings(listings, { city: 'são paulo' }).map((l) => l.id)).toEqual([1]);
-  });
-
-  it('combina busca e cidade', () => {
-    expect(filterListings(listings, { query: 'show', city: 'São Paulo' })).toEqual([]);
-    expect(filterListings(listings, { query: 'show', city: 'Rio de Janeiro' })[0].id).toBe(2);
-  });
-
-  it('devolve lista vazia quando nada casa', () => {
-    expect(filterListings(listings, { query: 'ópera' })).toEqual([]);
-  });
-
-  it('não quebra com anúncio sem categoria', () => {
-    const semCategoria = [makeListing({ event: makeEvent({ category: undefined }) })];
-    expect(() => filterListings(semCategoria, { query: 'festival' })).not.toThrow();
-    expect(filterListings(semCategoria, { query: 'festival' })).toHaveLength(1);
-  });
-});
+function page(content: ListingDto[], totalElements = content.length): PageDto<ListingDto> {
+  return { content, page: 0, size: 24, totalElements, totalPages: 1 };
+}
 
 describe('loadHomePage', () => {
   beforeEach(() => {
     list.mockReset();
   });
 
-  it('esconde anúncio vendido ou cancelado da vitrine', async () => {
-    list.mockResolvedValue([
-      makeListing({ id: 1, status: 'ATIVO' }),
-      makeListing({ id: 2, status: 'VENDIDO' }),
-      makeListing({ id: 3, status: 'CANCELADO' }),
-    ]);
+  it('manda busca e cidade para a API, sem espaço sobrando', async () => {
+    list.mockResolvedValue(page([]));
 
-    const { listings, error } = await loadHomePage();
+    await loadHomePage('  festival ', 'São Paulo');
+
+    expect(list).toHaveBeenCalledWith({ q: 'festival', city: 'São Paulo', onePerEvent: true });
+  });
+
+  it('não manda filtro vazio', async () => {
+    list.mockResolvedValue(page([]));
+
+    await loadHomePage('   ', '');
+
+    expect(list).toHaveBeenCalledWith({ q: undefined, city: undefined, onePerEvent: true });
+  });
+
+  it('devolve o total da busca, não só o tamanho da página', async () => {
+    list.mockResolvedValue(page([makeListing()], 80));
+
+    const { total } = await loadHomePage('total');
+
+    expect(total).toBe(80);
+  });
+
+  it('esconde anúncio vendido ou cancelado da vitrine', async () => {
+    list.mockResolvedValue(
+      page([
+        makeListing({ id: 1, status: 'ATIVO' }),
+        makeListing({ id: 2, status: 'VENDIDO' }),
+        makeListing({ id: 3, status: 'CANCELADO' }),
+      ]),
+    );
+
+    const { listings, error } = await loadHomePage('status');
 
     expect(error).toBeNull();
     expect(listings.map((l) => l.id)).toEqual([1]);
   });
 
+  it('destaca eventos só na vitrine sem filtro', async () => {
+    const four = [1, 2, 3, 4].map((id) => makeListing({ id, eventOfferCount: id }));
+    list.mockResolvedValue(page(four));
+
+    expect((await loadHomePage('', '')).featured.map((l) => l.id)).toEqual([4, 3, 2, 1]);
+    expect((await loadHomePage('', 'Recife')).featured).toEqual([]);
+  });
+
   it('transforma falha da API em estado de erro, não em exceção', async () => {
     list.mockRejectedValue(new Error('conexão recusada'));
 
-    const { listings, error } = await loadHomePage();
+    const { listings, error } = await loadHomePage('falha');
 
     expect(listings).toEqual([]);
     expect(error).toBe('conexão recusada');

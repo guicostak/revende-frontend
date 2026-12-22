@@ -1,5 +1,11 @@
 const LOCALE = 'pt-BR';
 
+/**
+ * Fuso de exibição: horário de Brasília. A API devolve instantes (UTC), e o servidor do
+ * front roda em UTC — sem fuso explícito, um show às 21h sairia "00:00 do dia seguinte".
+ */
+export const DISPLAY_TIME_ZONE = 'America/Sao_Paulo';
+
 /** Formata um número como moeda brasileira: 120 -> "R$ 120,00". */
 export function formatBRL(value: number): string {
   return value.toLocaleString(LOCALE, { style: 'currency', currency: 'BRL' });
@@ -8,6 +14,7 @@ export function formatBRL(value: number): string {
 /** Formata uma data ISO como "12 de mar. de 2026, 20:00". */
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(LOCALE, {
+    timeZone: DISPLAY_TIME_ZONE,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -19,10 +26,22 @@ export function formatDateTime(iso: string): string {
 /** Formata uma data ISO sem o horário. */
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(LOCALE, {
+    timeZone: DISPLAY_TIME_ZONE,
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
+}
+
+/** Dia e mês curtos, separados, para o pôster do evento: `{ day: '24', month: 'jan' }`. */
+export function posterDate(iso: string): { day: string; month: string } {
+  const date = new Date(iso);
+  return {
+    day: date.toLocaleDateString(LOCALE, { timeZone: DISPLAY_TIME_ZONE, day: '2-digit' }),
+    month: date
+      .toLocaleDateString(LOCALE, { timeZone: DISPLAY_TIME_ZONE, month: 'short' })
+      .replace('.', ''),
+  };
 }
 
 /** Converte um `datetime-local` do formulário para ISO 8601. */
@@ -41,13 +60,17 @@ export function discountPercent(originalPrice: number, price: number): number {
   return Math.round((1 - price / originalPrice) * 100);
 }
 
-/** Dias inteiros entre hoje e a data do evento. Negativo se já passou. */
-export function daysUntil(iso: string): number {
+/** Dia do calendário em Brasília, como número de dias desde 1970 — para subtrair datas. */
+function calendarDay(date: Date): number {
   const MS_PER_DAY = 86_400_000;
-  const target = new Date(iso);
-  const startOfDay = (date: Date) =>
-    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  return Math.round((startOfDay(target) - startOfDay(new Date())) / MS_PER_DAY);
+  // `en-CA` formata como AAAA-MM-DD, que o `Date` lê sem ambiguidade.
+  const ymd = date.toLocaleDateString('en-CA', { timeZone: DISPLAY_TIME_ZONE });
+  return Date.parse(`${ymd}T00:00:00Z`) / MS_PER_DAY;
+}
+
+/** Dias de calendário (em Brasília) entre hoje e a data do evento. Negativo se já passou. */
+export function daysUntil(iso: string): number {
+  return calendarDay(new Date(iso)) - calendarDay(new Date());
 }
 
 /**

@@ -15,6 +15,9 @@ import { useNavbarHook } from './hooks/useNavbarHook';
  * `order-last` + `w-full`); a partir de `lg` tudo cabe numa linha. É o mesmo
  * DOM nos três tamanhos — o antigo duplicava a marcação para mobile, tablet e
  * desktop e escondia duas delas.
+ *
+ * Controles em `size="adaptive"`: 44px no toque, 36px no desktop, onde a barra é
+ * mais baixa e 44px deixava tudo estufado.
  */
 export function Navbar() {
   const { user, isAuthenticated, handleLogout } = useNavbarHook();
@@ -22,7 +25,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-header border-b border-line bg-surface/95 backdrop-blur">
       <Container className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 lg:flex-nowrap lg:gap-6">
-        <Logo width={130} priority />
+        <Logo width={112} priority />
 
         {/*
           Busca e cidade leem `useSearchParams`, que exige um boundary de
@@ -30,7 +33,7 @@ export function Navbar() {
           quando a ilha hidrata.
         */}
         <div className="order-last flex w-full items-center gap-2 lg:order-none lg:flex-1">
-          <Suspense fallback={<div className="h-11 flex-1 rounded-brand bg-surface-muted" />}>
+          <Suspense fallback={<div className="h-11 flex-1 rounded-brand bg-surface-muted lg:h-9" />}>
             <ListingSearchField />
             <CityPicker />
           </Suspense>
@@ -38,14 +41,17 @@ export function Navbar() {
 
         <nav aria-label="Principal" className="ml-auto flex items-center gap-2">
           {!isAuthenticated && (
-            <ButtonLink href={ROUTES.login} variant="ghost">
+            <ButtonLink href={ROUTES.login} variant="ghost" size="adaptive">
               Entrar
             </ButtonLink>
           )}
-          {/* Rótulo curto no celular: com o logo e "Entrar", "Quero vender" não cabe em 375px. */}
-          <ButtonLink href={ROUTES.createListing}>
-            <span className="md:hidden">Vender</span>
-            <span className="hidden md:inline">Quero vender</span>
+          {/*
+            Sem sessão, "Quero vender" leva ao cadastro: quem quer vender e ainda
+            não tem conta precisa criar uma, e mandá-lo a /anunciar só o faria
+            ser redirecionado ao login.
+          */}
+          <ButtonLink href={isAuthenticated ? ROUTES.createListing : ROUTES.register} size="adaptive">
+            Quero vender
           </ButtonLink>
           {isAuthenticated && user && <AccountMenu name={user.name} onLogout={handleLogout} />}
         </nav>

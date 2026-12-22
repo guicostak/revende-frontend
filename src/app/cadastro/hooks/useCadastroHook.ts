@@ -2,13 +2,13 @@
 
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ROUTES } from '@/common/constants';
+import { PASSWORD_RULES, ROUTES } from '@/common/constants';
 import { useAuth } from '@/context/AuthContext';
 import { useForm } from '@/hooks';
 import { authService, toErrorMessage } from '@/services';
 
 const INITIAL_VALUES = { name: '', email: '', password: '', phone: '' };
-const MIN_PASSWORD_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = PASSWORD_RULES.minLength;
 
 /** Regras e submit do formulário de cadastro. */
 export function useCadastroHook() {

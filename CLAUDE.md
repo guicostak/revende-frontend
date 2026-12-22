@@ -22,7 +22,7 @@ Isso não é detalhe de posicionamento, é o que o produto é. O comprador chega
 referência dele nesse mercado. Não vendemos acesso a ingresso (o Google já faz isso):
 vendemos **confiança de que a transação vai dar certo**.
 
-Três regras saem daí e mandam em design e em API. Detalhe em `docs/negocio/`:
+Quatro regras saem daí e mandam em design e em API. Detalhe em `docs/negocio/`:
 
 1. **Confiança do vendedor é metade do produto.** Todo lugar onde um anúncio aparece
    mostra sinal de confiança do vendedor. Nome sozinho não é sinal.
@@ -31,6 +31,8 @@ Três regras saem daí e mandam em design e em API. Detalhe em `docs/negocio/`:
    comprador. → `docs/negocio/transparencia-de-preco.md`
 3. **Urgência só com fato verificável.** "Último ingresso" porque `quantity === 1`, nunca
    contador fabricado. → `docs/negocio/urgencia-honesta.md`
+4. **Segurança se argumenta só com a proteção do pagamento**, via `<PaymentProtection>`.
+   Nada de número de usuários, depoimento ou selo. → `docs/negocio/protecao-do-pagamento.md`
 
 Consequência de referência: a Sympla pode ignorar a regra 1 porque quem vende lá é o
 produtor oficial — a plataforma empresta a própria reputação. Nós não podemos. Copiar a
@@ -54,6 +56,7 @@ Antes de trabalhar, leia as notas da linha correspondente:
 | Qualquer coisa que o usuário vê | `negocio/regras-de-negocio.md` |
 | Uma tela / componente novo | `design/principios-de-design.md`, `design/heuristicas-ux.md` |
 | Vitrine, card de oferta, preço | `design/referencias-de-marketplace.md` (Sympla, OLX, Mercado Livre) |
+| Composição de página, fundo, quando usar cartão | `design/direcao-visual.md` |
 | Uma rota nova | `seo/principios-de-seo.md`, `arquitetura/rotas-e-navegacao.md` |
 | Um hook / service | `arquitetura/camadas.md`, `arquitetura/hooks.md`, `arquitetura/services-e-http.md` |
 | Mexer em cor, espaço, tipografia | `design/design-tokens.md` + a nota específica |
@@ -87,7 +90,48 @@ Antes de abrir PR, o mínimo é `npm run typecheck && npm run lint && npm test &
 npm run check:tokens`. A pipeline roda exatamente isso, e mais.
 
 A API (backend Spring) roda em `http://localhost:8080`. A URL vem de
-`NEXT_PUBLIC_API_URL` em `.env.local`.
+`NEXT_PUBLIC_API_URL` em `.env.local`. Para ter vitrine com dados, suba o backend com o
+perfil `local` (dados de exemplo) — ver o README do `revende-backend`.
+
+---
+
+## Fluxo de trabalho — vale para todo prompt
+
+1. **Antes de escrever**: leia as notas da tabela de "Base de conhecimento" para o tipo de tarefa,
+   e procure o que já existe — primitivo em `DESIGN_SYSTEM.md`, hook em `src/hooks/`,
+   função em `common/utils/`. Criar o que já existe é o erro mais caro deste repositório.
+2. **Onde cada coisa mora**:
+
+   | É... | Vai em |
+   | ---- | ------ |
+   | Marcação de uma página | `app/<rota>/page.tsx` |
+   | Estado, submit e navegação de uma página | `app/<rota>/hooks/use<Nome>Hook.ts` |
+   | Regra pura de uma tela (validação, filtro, tradução de erro) | `helpers/` ao lado de quem usa |
+   | Carga de dados de Server Component | `app/<rota>/loaders/` |
+   | Função pura usada em mais de um lugar | `common/utils/` |
+   | Hook usado por mais de uma página | `src/hooks/` |
+   | Chamada à API | `services/` (endpoint em `config/apiConfig.ts`) |
+   | Texto de regra de negócio exibido (ex.: proteção do pagamento) | o componente de domínio, num lugar só |
+
+3. **Testes**: toda regra pura (`helpers/`, `loaders/`, `utils/`) e todo componente com
+   comportamento ganham teste ao lado — `index.test.tsx` ou `<nome>.test.ts`. Teste o que
+   a pessoa percebe (papel e nome acessível), não a classe; a exceção é quando a classe é
+   o contrato (ex.: "só aparece no celular"). O jsdom não aplica CSS: rótulos
+   responsivos (`md:hidden`) entram todos juntos no nome acessível.
+4. **Definição de pronto**, nesta ordem:
+   1. `npm run typecheck && npm run lint && npm test && npm run check:tokens`.
+   2. Mexeu em UI: verifique no browser em 375, 768 e 1280, pelo dev server.
+   3. Mexeu em dependência, configuração, rota ou metadata: `npm run build && npm run
+      check:bundle`. **Pare o dev server antes** — build e dev dividem a pasta `.next/`,
+      e o dev passa a responder 500 até ser reiniciado.
+   4. Regra nova vira nota em `docs/` e uma linha aqui; componente novo entra no
+      `DESIGN_SYSTEM.md`.
+5. **Git**: commit e push só quando pedido. Mensagem em português, verbo no presente da
+   3ª pessoa ("Corrige…", "Refaz…", "Documenta…"), título curto, corpo com o porquê.
+   `#deployuat` na mensagem publica em homologação — só com pedido explícito.
+6. **Sem dado, sem tela**: não invente campo que a API não devolve, nem escreva na
+   interface uma promessa que o produto ainda não cumpre. Reserve o lugar e registre em
+   "Pendências conhecidas".
 
 ---
 
@@ -112,10 +156,12 @@ src/
 ├── components/
 │   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Container,
 │   │                        #   Heading, Eyebrow, TextLink, FormCard, Icon,
-│   │                        #   Popover, SegmentedControl, Price, Logo...
+│   │                        #   Popover, SegmentedControl, Price, Logo, Section...
 │   ├── layout/              # Navbar, AccountMenu, Footer
 │   ├── seo/                 # JsonLd
-│   └── listing/             # Domínio: ListingCard, ListingRow, SellerLine,
+│   ├── trust/               # PaymentProtection (único argumento de segurança)
+│   ├── auth/                # GoogleSignInButton, ForgotPasswordButton (ainda sem fluxo)
+│   └── listing/             # Domínio: ListingCard, ListingRow, SellerLine, EventPoster,
 │                            #   QuantityHint, BuyButton, ListingSearchField,
 │                            #   CityPicker
 │
@@ -175,8 +221,9 @@ app/login/
 O nome do hook segue `use<Nome>Hook`. Se o hook passar a ser usado por mais de uma
 página, promova para `src/hooks/`.
 
-Helpers muito específicos de um componente vão em uma subpasta `helpers/` ao lado
-(mesma convenção do projeto antigo).
+Funções puras de uma tela ou componente — validação, filtro, tradução de erro — vão em
+uma subpasta `helpers/` ao lado, com teste (mesma convenção do projeto antigo). O hook
+chama o helper; assim a regra é testada sem renderizar nada.
 
 > `app/**/hooks/` não vira rota: no App Router só `page.tsx` / `route.ts` criam rotas.
 
@@ -248,6 +295,7 @@ lidos em JS (`window.matchMedia`, `style` calculado). Em JSX use a classe, nunca
 | `ink`             | `#2b2a2a`   | `textColor`              |
 | `muted`           | `#575555`   | `darkGrey`               |
 | `surface`         | `#ffffff`   | `mainBackground`         |
+| `surface-tint`    | `#fdf6f7`   | novo — faixa editorial (no lugar do cinza) |
 | `surface-muted`   | `#efefef`   | `secondBackground`       |
 | `line`            | `rgba(0,0,0,.17)` | `borderColor`      |
 | `selected`        | `rgba(232,44,79,.13)` | `selected`     |
@@ -263,8 +311,8 @@ também não: existe `text-on-brand`.
 
 - Raio: `rounded-brand` (10px, o raio dos botões do design antigo) ou `rounded-full`.
 - Sombra: `shadow-soft`, `shadow-card`; diálogo usa `shadow-overlay` + `backdrop-blur-overlay`.
-- Fonte: `Arial, Helvetica, sans-serif` (`mainFont` do projeto antigo), aplicada no `body`.
-  Títulos via `font-heading` (hoje a mesma família — trocar é uma linha).
+- Fonte: corpo em `Arial, Helvetica, sans-serif` (`mainFont` do projeto antigo); títulos e
+  preço em Plus Jakarta Sans via `font-heading` (`next/font`, no layout raiz).
 - Títulos por **papel**: `text-title-page`, `-section`, `-card`, `text-eyebrow` — o token
   carrega tamanho, entrelinha e peso. Na prática: `<Heading>` e `<Eyebrow>`.
 - Movimento por papel: `duration-fast` (150), `-base` (200), `-slow` (300), `-overlay`
@@ -298,6 +346,9 @@ breakpoint disponível é breakpoint que alguém usa sem pensar.
 
 O detalhe está em `docs/design/`. O essencial, que vale para todo PR:
 
+0. **Faixa, não ilha.** Página se monta com `<Section>` de ponta a ponta sobre fundo
+   branco; cartão só no que se clica (anúncio). Formulário e texto de apoio ficam abertos.
+   → `docs/design/direcao-visual.md`
 1. **Só tokens.** Nada de `bg-gray-100`, `text-pink-600` ou `p-[13px]`. Paleta da marca,
    escala de espaçamento 4/8/16/24/32/48/64, `rounded-brand`, `shadow-soft`/`shadow-card`.
 2. **Hierarquia com duas alavancas** — tamanho, peso, cor. As três só no elemento mais
@@ -384,10 +435,9 @@ Checklist completo: `docs/seo/checklist-seo.md`.
 4. `app/<rota>/page.tsx` + `app/<rota>/hooks/use<Nome>Hook.ts`.
 5. Componentes reutilizáveis em `components/ui/`; de domínio em `components/<domínio>/`.
 6. `metadata` da rota (ou `layout.tsx` server, se a página for client).
-7. Rode `npx tsc --noEmit` e `npm run build`.
-8. Passe pelos três checklists: `DESIGN_SYSTEM.md` §7, `docs/design/checklist-de-design.md`
+7. Passe pelos três checklists: `DESIGN_SYSTEM.md` §7, `docs/design/checklist-de-design.md`
    e `docs/seo/checklist-seo.md`.
-9. Verifique **no browser** em 375, 768 e 1280 antes de dar a tarefa por fechada.
+8. Feche pela **definição de pronto** do "Fluxo de trabalho" (checks, browser, build).
 
 ---
 
@@ -462,20 +512,28 @@ pulam com explicação no painel, como já faz a guarda do Nexus.
 
 ### Bloqueado por campo que a API ainda não devolve
 
-São as três regras de `docs/negocio/` que ainda não têm dado para existir. O layout já
+São as regras 1 a 3 de `docs/negocio/` que ainda não têm dado para existir. O layout já
 reserva o lugar de cada uma:
 
 1. `sellerRating`, `sellerSalesCount`, `sellerSince` → sinal de confiança dentro de
    `<SellerLine>` (o lugar já está marcado com TODO no componente)
 2. `serviceFee`, `totalPrice` → taxa dentro do `<Price>`, e no `Offer` do JSON-LD
-3. `createdAt` no `ListingDto` → recência ("publicado há 2 dias")
+3. Recência ("publicado há 2 dias"): a API já devolve `createdAt` no anúncio; falta só
+   exibir.
 
 ### Produto
 
+- **Recuperação de senha**: o backend já tem `POST /api/auth/forgot-password` e
+  `/reset-password` (branch `feat/recuperacao-de-senha`). Faltam as telas
+  `/esqueci-senha` e `/redefinir-senha`; o botão no login está desabilitado, "Em breve".
+- **Entrar com Google**: botão visível e desabilitado. Falta OAuth no backend.
+
 - O botão "Comprar" na página do evento ainda não tem fluxo de checkout.
 - Sem barra fixa de compra no mobile na página do evento.
-- Quando o catálogo crescer: `/eventos/[cidade]` e `/eventos/[categoria]`, e mover o
-  filtro da home para a API (`eventService.list` já aceita `city` e `name`).
+- Quando o catálogo crescer: `/eventos/[cidade]` e `/eventos/[categoria]`. O filtro da
+  home já é feito pela API (`listingService.list({ q, city })`).
+- **Paginação na tela**: a API pagina (24 por página, até 60), mas a home mostra só a
+  primeira página, e `/anunciar` e `/meus-anuncios` pedem até 60 itens.
 
 ### Backend em produção
 

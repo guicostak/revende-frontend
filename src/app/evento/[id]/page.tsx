@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/common/constants';
 import {
@@ -10,9 +9,10 @@ import {
   seoDescription,
   seoTitle,
 } from '@/common/utils';
-import { BuyButton, ListingRow } from '@/components/listing';
+import { BuyButton, EventPoster, ListingRow } from '@/components/listing';
 import { JsonLd } from '@/components/seo';
-import { Breadcrumb, Card, EmptyState, Eyebrow, Heading } from '@/components/ui';
+import { PaymentProtection } from '@/components/trust';
+import { Breadcrumb, EmptyState, Heading, Section } from '@/components/ui';
 import { loadEventPage } from './loaders/eventLoader';
 
 interface EventoPageProps {
@@ -69,7 +69,7 @@ export default async function EventoPage({ params }: EventoPageProps) {
   const activeListings = listings.filter((listing) => listing.status === 'ATIVO');
 
   return (
-    <div className="space-y-8">
+    <>
       <JsonLd
         data={jsonLdGraph(
           eventJsonLd(event, listings),
@@ -80,58 +80,70 @@ export default async function EventoPage({ params }: EventoPageProps) {
         )}
       />
 
-      <Breadcrumb items={[{ name: 'Início', path: ROUTES.home }, { name: event.name }]} />
+      <Section spacing="sm" as="div">
+        <Breadcrumb items={[{ name: 'Início', path: ROUTES.home }, { name: event.name }]} />
+      </Section>
 
-      <Card bare className="overflow-hidden">
-        <div className="relative h-56 w-full bg-brand-50 md:h-72">
-          {event.imageUrl && (
-            <Image
-              src={event.imageUrl}
-              alt={event.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 1024px"
-              className="object-cover"
-              priority
-            />
+      {/* Faixa escura do evento: a gramática da página de evento da Sympla, que o
+          comprador já conhece. Sem imagem, a faixa já é o pôster — um pôster
+          tipográfico ao lado repetiria o título dentro de uma caixa da mesma cor. */}
+      <Section
+        tone="inverse"
+        className={event.imageUrl ? 'grid items-center gap-6 md:grid-cols-2 md:gap-8' : undefined}
+      >
+        {event.imageUrl && (
+          <EventPoster
+            event={event}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            priority
+            className="aspect-video rounded-brand md:aspect-4/3"
+          />
+        )}
+        <div className={event.imageUrl ? undefined : 'border-l-4 border-brand-500 pl-4 md:pl-6'}>
+          {event.category && (
+            <p className="text-eyebrow uppercase text-on-brand/80">{event.category}</p>
           )}
-        </div>
-
-        <div className="p-6">
-          {event.category && <Eyebrow>{event.category}</Eyebrow>}
-          <Heading as="h1" size="display" className="mt-1">
+          <Heading as="h1" size="display" tone="onBrand" className="mt-1">
             {event.name}
           </Heading>
-          <p className="mt-2 text-muted">
+          <p className="mt-3 text-on-brand/80">
             {formatDateTime(event.date)} · {event.venue}, {event.city}
           </p>
           {event.description && (
-            <p className="mt-4 max-w-prose leading-relaxed text-ink/80">{event.description}</p>
+            <p className="mt-4 max-w-prose leading-relaxed text-on-brand/80">{event.description}</p>
           )}
         </div>
-      </Card>
+      </Section>
 
-      <section>
-        <Heading as="h2" className="mb-4">
-          Ingressos disponíveis ({activeListings.length})
-        </Heading>
+      <Section labelledBy="anuncios-titulo" className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Heading as="h2" id="anuncios-titulo" className="mb-4">
+            Ingressos disponíveis ({activeListings.length})
+          </Heading>
 
-        {activeListings.length === 0 ? (
-          <EmptyState
-            title="Nenhum ingresso à venda para este evento no momento."
-            description="Volte mais tarde — anúncios novos aparecem aqui assim que são publicados."
-          />
-        ) : (
-          <div className="space-y-4">
-            {activeListings.map((listing) => (
-              <ListingRow
-                key={listing.id}
-                listing={listing}
-                actions={<BuyButton listing={listing} />}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+          {activeListings.length === 0 ? (
+            <EmptyState
+              title="Nenhum ingresso à venda para este evento no momento."
+              description="Volte mais tarde — anúncios novos aparecem aqui assim que são publicados."
+            />
+          ) : (
+            <div className="space-y-4">
+              {activeListings.map((listing) => (
+                <ListingRow
+                  key={listing.id}
+                  listing={listing}
+                  actions={<BuyButton listing={listing} />}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Ao lado da decisão de compra, e acompanhando a rolagem no desktop. */}
+        <aside className="h-fit rounded-brand bg-surface-muted p-6 lg:sticky lg:top-24">
+          <PaymentProtection />
+        </aside>
+      </Section>
+    </>
   );
 }

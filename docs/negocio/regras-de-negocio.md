@@ -29,6 +29,7 @@ Vendemos **confiança de que a transação vai dar certo**. Todo o resto é cons
 | 1 | Todo anúncio expõe sinal de confiança do vendedor | [[confianca-do-vendedor]] |
 | 2 | Todo custo aparece antes do checkout | [[transparencia-de-preco]] |
 | 3 | Urgência só com fato verificável | [[urgencia-honesta]] |
+| 4 | Segurança se argumenta só com a proteção do pagamento | [[protecao-do-pagamento]] |
 
 ## Consequência prática
 

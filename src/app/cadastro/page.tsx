@@ -1,7 +1,8 @@
 'use client';
 
 import { ROUTES } from '@/common/constants';
-import { Alert, Button, FormCard, Textfield, TextLink } from '@/components/ui';
+import { PaymentProtection } from '@/components/trust';
+import { Alert, Button, FormCard, PasswordTextfield, Textfield, TextLink } from '@/components/ui';
 import { useCadastroHook } from './hooks/useCadastroHook';
 
 export default function CadastroPage() {
@@ -11,7 +12,9 @@ export default function CadastroPage() {
   return (
     <FormCard
       title="Criar conta"
-      description="Comece a comprar e revender ingressos em minutos."
+      description="Crie sua conta para comprar ou anunciar ingressos."
+      notice={<PaymentProtection variant="notice" />}
+      aside={<PaymentProtection />}
       footer={
         <>
           Já tem conta? <TextLink href={ROUTES.login}>Entrar</TextLink>
@@ -33,15 +36,14 @@ export default function CadastroPage() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="voce@email.com"
+          placeholder="voce@exemplo.com"
           value={values.email}
           onChange={handleChange}
           required
         />
-        <Textfield
+        <PasswordTextfield
           label="Senha"
           name="password"
-          type="password"
           autoComplete="new-password"
           hint={`Mínimo de ${minPasswordLength} caracteres`}
           value={values.password}

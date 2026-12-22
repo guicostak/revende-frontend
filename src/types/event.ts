@@ -19,4 +19,6 @@ export type CreateEventPayload = Omit<EventDto, 'id'>;
 export type EventFilters = {
   city?: string;
   name?: string;
+  page?: number;
+  size?: number;
 };

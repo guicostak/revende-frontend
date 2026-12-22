@@ -30,6 +30,8 @@ interface HeadingProps {
   /** Só quando o tamanho visual precisa divergir do nível — um `h2` pequeno continua `h2`. */
   size?: HeadingSize;
   tone?: HeadingTone;
+  /** Para nomear a região que o título abre (`aria-labelledby`). */
+  id?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -46,9 +48,9 @@ interface HeadingProps {
  * concatena, então duas classes de cor de texto deixariam o resultado na mão da
  * ordem do CSS gerado.
  */
-export function Heading({ as: Tag = 'h2', size, tone = 'default', className, children }: HeadingProps) {
+export function Heading({ as: Tag = 'h2', size, tone = 'default', id, className, children }: HeadingProps) {
   return (
-    <Tag className={cn('font-heading', SIZE_CLASSES[size ?? DEFAULT_SIZE[Tag]], TONE_CLASSES[tone], className)}>
+    <Tag id={id} className={cn('font-heading', SIZE_CLASSES[size ?? DEFAULT_SIZE[Tag]], TONE_CLASSES[tone], className)}>
       {children}
     </Tag>
   );

@@ -1,14 +1,20 @@
 import { API_ENDPOINTS } from '@/config';
-import type { CreateListingPayload, ListingDto } from '@/types';
+import type { CreateListingPayload, ListingDto, ListingFilters, PageDto, PageParams } from '@/types';
 import { httpClient } from './httpClient';
 
 export const listingService = {
-  list: (eventId?: number) =>
-    httpClient.get<ListingDto[]>(API_ENDPOINTS.listings.list, { query: { eventId } }),
+  /** Vitrine: só anúncio ativo de evento que ainda não começou, filtrado na API. */
+  list: (filters?: ListingFilters) =>
+    httpClient.get<PageDto<ListingDto>>(API_ENDPOINTS.listings.list, { query: filters }),
+
+  /** Cidades com ao menos um anúncio na vitrine. */
+  cities: () => httpClient.get<string[]>(API_ENDPOINTS.listings.cities),
 
   getById: (id: number) => httpClient.get<ListingDto>(API_ENDPOINTS.listings.byId(id)),
 
-  listMine: () => httpClient.get<ListingDto[]>(API_ENDPOINTS.listings.mine),
+  /** Todos os anúncios de quem está logado, em qualquer situação. */
+  listMine: (params?: PageParams) =>
+    httpClient.get<PageDto<ListingDto>>(API_ENDPOINTS.listings.mine, { query: params }),
 
   create: (payload: CreateListingPayload) =>
     httpClient.post<ListingDto>(API_ENDPOINTS.listings.list, payload),

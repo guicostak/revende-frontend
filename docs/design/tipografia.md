@@ -5,11 +5,10 @@ fonte: [web-typography, refactoring-ui]
 
 # Tipografia
 
-Uma família só: `Arial, Helvetica, sans-serif` (o `mainFont` herdado). Hierarquia vem de
-tamanho e peso, não de fonte nova.
-
-Títulos usam `--font-heading`, que hoje é a mesma família. Ele existe para que trocar a
-fonte dos títulos seja uma linha no `globals.css`, e não uma caça por componente.
+Duas famílias, com papel fixo: corpo em `Arial, Helvetica, sans-serif` (o `mainFont`
+herdado) e títulos e preço em **Plus Jakarta Sans** 700/800 (`--font-heading`, via
+`next/font`). A segunda veio com a [[direcao-visual]]: título com cara de evento e dígito
+nítido no preço. Fora do `Heading` e do `Price`, ninguém escolhe fonte.
 
 ## Escala
 

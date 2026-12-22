@@ -46,6 +46,43 @@ httpClient.get(`/api/listings/${id}/sold`);
 listingService.markSold(id);
 ```
 
+
+## Listas paginadas
+
+Toda lista pública da API vem como `PageDto<T>` (`content`, `page`, `size`,
+`totalElements`, `totalPages`), com ordenação fixa do backend. O service devolve a página
+inteira; quem precisa só dos itens lê `.content`. O total para exibir ("12 anúncios") é
+`totalElements`, nunca `content.length`.
+
+Filtro é responsabilidade da API (`listingService.list({ q, city, eventId })`). Filtrar no
+front uma lista paginada mostra só o que coube na primeira página.
+
+## Datas
+
+A API devolve instantes em UTC. Toda formatação passa por `common/utils/format.ts`, que
+fixa `America/Sao_Paulo`: o servidor do front roda em UTC, e sem fuso explícito um show
+às 21h viraria "00:00 do dia seguinte" — e o "Hoje" viraria "Amanhã".
+
+## Sessão e renovação
+
+O access token vale 1 hora; o refresh token, 7 dias, e é **rotacionado a cada uso**. A
+sessão (os dois tokens e o usuário) mora em `services/session.ts`, e o `httpClient`
+renova sozinho:
+
+1. Requisição autenticada recebe 401 → chama `/api/auth/refresh` **uma vez**.
+2. Deu certo → salva a sessão nova e repete a requisição original uma vez.
+3. Refresh recusado (401) → encerra a sessão; o `AuthContext` escuta e o header atualiza.
+   API fora do ar no refresh não encerra nada.
+
+Duas garantias, porque o backend revoga **todas** as sessões da conta se o mesmo refresh
+token for usado duas vezes:
+
+- requisições simultâneas com 401 dividem a mesma renovação (promessa única);
+- abas diferentes se revezam pela Web Locks API, e quem chega depois só confere se o
+  token já mudou.
+
+Rota com `auth: false` (login, cadastro) nunca tenta renovar.
+
 ## Relacionados
 
 [[camadas]] · [[hooks]] · [[estado-e-autenticacao]] · [[00-mapa]]

@@ -5,6 +5,7 @@ import {
   eventProximityLabel,
   firstName,
   formatBRL,
+  posterDate,
   quantityLabel,
   toIsoDate,
 } from './format';
@@ -57,40 +58,47 @@ describe('daysUntil e eventProximityLabel', () => {
     vi.useRealTimers();
   });
 
-  /** Fixa o relógio às 10h, para o cálculo não depender da hora do runner. */
+  /** Fixa o relógio num instante com fuso, para o teste não depender do fuso do runner. */
   const freezeAt = (iso: string) => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(iso));
   };
 
   it('conta dias inteiros, ignorando a hora do dia', () => {
-    freezeAt('2026-03-10T23:00:00');
+    freezeAt('2026-03-10T23:00:00-03:00');
     // 1h de distância no relógio, mas o evento é no dia seguinte.
-    expect(daysUntil('2026-03-11T00:00:00')).toBe(1);
+    expect(daysUntil('2026-03-11T00:00:00-03:00')).toBe(1);
+  });
+
+  it('conta o dia em Brasília, não em UTC', () => {
+    freezeAt('2026-03-10T12:00:00-03:00');
+    // 00:30 UTC do dia 11 é 21:30 do dia 10 em Brasília: o show é hoje.
+    expect(daysUntil('2026-03-11T00:30:00Z')).toBe(0);
+    expect(eventProximityLabel('2026-03-11T00:30:00Z')).toBe('Hoje');
   });
 
   it('devolve negativo para evento que já passou', () => {
-    freezeAt('2026-03-10T10:00:00');
-    expect(daysUntil('2026-03-08T10:00:00')).toBe(-2);
+    freezeAt('2026-03-10T10:00:00-03:00');
+    expect(daysUntil('2026-03-08T10:00:00-03:00')).toBe(-2);
   });
 
   it('rotula hoje, amanhã e a semana', () => {
-    freezeAt('2026-03-10T10:00:00');
-    expect(eventProximityLabel('2026-03-10T22:00:00')).toBe('Hoje');
-    expect(eventProximityLabel('2026-03-11T22:00:00')).toBe('Amanhã');
-    expect(eventProximityLabel('2026-03-15T22:00:00')).toBe('Faltam 5 dias');
-    expect(eventProximityLabel('2026-03-17T22:00:00')).toBe('Faltam 7 dias');
+    freezeAt('2026-03-10T10:00:00-03:00');
+    expect(eventProximityLabel('2026-03-10T22:00:00-03:00')).toBe('Hoje');
+    expect(eventProximityLabel('2026-03-11T22:00:00-03:00')).toBe('Amanhã');
+    expect(eventProximityLabel('2026-03-15T22:00:00-03:00')).toBe('Faltam 5 dias');
+    expect(eventProximityLabel('2026-03-17T22:00:00-03:00')).toBe('Faltam 7 dias');
   });
 
   it('não inventa urgência fora da janela de 7 dias', () => {
-    freezeAt('2026-03-10T10:00:00');
-    expect(eventProximityLabel('2026-03-18T22:00:00')).toBeNull();
-    expect(eventProximityLabel('2026-06-01T22:00:00')).toBeNull();
+    freezeAt('2026-03-10T10:00:00-03:00');
+    expect(eventProximityLabel('2026-03-18T22:00:00-03:00')).toBeNull();
+    expect(eventProximityLabel('2026-06-01T22:00:00-03:00')).toBeNull();
   });
 
   it('não rotula evento que já passou', () => {
-    freezeAt('2026-03-10T10:00:00');
-    expect(eventProximityLabel('2026-03-09T22:00:00')).toBeNull();
+    freezeAt('2026-03-10T10:00:00-03:00');
+    expect(eventProximityLabel('2026-03-09T22:00:00-03:00')).toBeNull();
   });
 });
 
@@ -108,5 +116,11 @@ describe('firstName', () => {
 describe('toIsoDate', () => {
   it('converte o datetime-local do formulário para ISO', () => {
     expect(toIsoDate('2026-03-10T20:00')).toBe(new Date('2026-03-10T20:00').toISOString());
+  });
+});
+
+describe('posterDate', () => {
+  it('separa dia com dois dígitos e mês curto sem ponto', () => {
+    expect(posterDate('2026-01-04T20:00:00-03:00')).toEqual({ day: '04', month: 'jan' });
   });
 });

@@ -2,7 +2,7 @@
 
 import { ROUTES } from '@/common/constants';
 import { ListingRow } from '@/components/listing';
-import { Alert, Button, ButtonLink, EmptyState, PageHeader, PageLoader } from '@/components/ui';
+import { Alert, Button, ButtonLink, Container, EmptyState, PageHeader, PageLoader } from '@/components/ui';
 import { useMeusAnunciosHook } from './hooks/useMeusAnunciosHook';
 
 export default function MeusAnunciosPage() {
@@ -12,7 +12,7 @@ export default function MeusAnunciosPage() {
   if (checking) return <PageLoader />;
 
   return (
-    <div>
+    <Container className="py-8">
       <PageHeader
         title="Meus anúncios"
         description="Acompanhe e gerencie os ingressos que você colocou à venda."
@@ -61,6 +61,6 @@ export default function MeusAnunciosPage() {
           />
         ))}
       </div>
-    </div>
+    </Container>
   );
 }

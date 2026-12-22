@@ -32,7 +32,8 @@ calculado, cor de meta tag). Em JSX use sempre a classe, nunca `theme.color.*`.
 | `ink` | `text-ink` | `#2b2a2a` | texto principal |
 | `muted` | `text-muted` | `#575555` | texto secundário, label, metadado |
 | `surface` | `bg-surface` | `#ffffff` | fundo de card, input, barra |
-| `surface-muted` | `bg-surface-muted` | `#efefef` | fundo alternativo, faixa, estado inativo |
+| `surface-tint` | `bg-surface-tint` | `#fdf6f7` | faixa editorial de página (abertura, proteção, rodapé, apoio do `FormCard`) |
+| `surface-muted` | `bg-surface-muted` | `#efefef` | bloco de apoio dentro do conteúdo, hover, estado inativo — não faixa grande |
 | `line` | `border-line` | `rgba(0,0,0,.17)` | toda borda |
 | `selected` | `bg-selected` | `rgba(232,44,79,.13)` | estado selecionado, badge da marca |
 | `success` | `text-success` `bg-success/10` | `#1a7f4b` | confirmação, desconto, "Ativo" |
@@ -50,10 +51,10 @@ papel nomeado e não um valor solto.
 
 ### Tipografia
 
-Uma família só: `Arial, Helvetica, sans-serif` (`--font-sans`, aplicada no `body`).
-Títulos usam `--font-heading` (`font-heading`), que hoje aponta para a mesma família:
-trocar a fonte dos títulos é editar uma linha do `globals.css`. Hierarquia vem de
-**tamanho e peso**, nunca de fonte nova.
+Corpo em `Arial, Helvetica, sans-serif` (`--font-sans`, aplicada no `body`). Títulos e
+preço em **Plus Jakarta Sans** 700/800 (`--font-heading`, classe `font-heading`), carregada
+por `next/font` no layout raiz. Fora do `Heading` e do `Price`, ninguém escolhe fonte.
+Ver [`docs/design/direcao-visual.md`](docs/design/direcao-visual.md).
 
 Os títulos são **papéis tipográficos**: cada token carrega tamanho, entrelinha e peso,
 então o componente escreve só `text-<papel>` e a escala inteira muda no `@theme`.
@@ -198,7 +199,7 @@ props. `PageHeader`, `EmptyState` e `ListingRow` fazem isso.
 Faixa central: largura máxima da página e respiração lateral.
 
 ```tsx
-<Container as="main" className="flex-1 py-8">{children}</Container>
+<Container className="py-8">{children}</Container>
 ```
 
 | Prop | Tipo | Padrão |
@@ -270,21 +271,61 @@ ao redor e só ganha a marca no hover — trilha de navegação, rodapé.
 
 | Prop | Valores | Padrão |
 | ---- | ------- | ------ |
-| `variant` | `primary \| secondary \| ghost \| danger \| success` | `primary` |
-| `size` | `sm` (36px) `md` (44px) `lg` (48px) | `md` |
+| `variant` | `primary \| secondary \| neutral \| ghost \| danger \| success` (`secondary` em `brand-700`, por contraste) | `primary` |
+| `size` | `sm` (36px) `md` (44px) `lg` (48px) `adaptive` (44px no toque, 36px a partir de `lg`) | `md` |
 | `fullWidth` | `boolean` | — |
 | `pill` | `boolean` — `rounded-full` em vez de `rounded-brand` | — |
 
 **`md` é o padrão porque 44px é o alvo mínimo de toque.** `sm` fica abaixo disso de
 propósito e só pode aparecer em contexto denso de desktop, ao lado de outro conteúdo
-clicável — nunca como ação principal de uma tela no celular.
+clicável — nunca como ação principal de uma tela no celular. `adaptive` é para barra
+densa (o header): cumpre os 44px no toque e não estufa a barra no desktop.
 
 `ButtonLink` tem o mesmo visual e navega: use para ir a outra rota, em vez de
 `onClick={() => router.push()}` (que quebra abrir em nova aba e não é lido como link).
 
 Um único botão `primary` por tela.
 
+### `Section`
+
+Faixa de página, de ponta a ponta, com o conteúdo alinhado ao `Container`. **É a unidade
+de composição das páginas** — o layout raiz não tem `Container`, e o ritmo vem da
+alternância de faixas, não de cartões sobre fundo cinza.
+
+```tsx
+<Section tone="tint" spacing="lg" as="div">…abertura…</Section>
+<Section labelledBy="vitrine-titulo" className="grid gap-8 lg:grid-cols-3">…</Section>
+```
+
+| Prop | Tipo | Padrão |
+| ---- | ---- | ------ |
+| `tone` | `default \| tint \| muted \| inverse` (`tint` é a faixa editorial; `inverse` é escura, texto com `tone="onBrand"`) | `default` |
+| `spacing` | `sm \| md \| lg` | `md` |
+| `as` | `section \| div \| aside` | `section` |
+| `labelledBy` | id do título que nomeia a região | — |
+| `className` | classes do miolo (grade, gap) | — |
+
+### `Carousel`
+
+Faixa de slides com rolagem horizontal nativa e encaixe (`scroll-snap`). Recebe o título
+(`heading` + `labelledBy`) e um filho por slide; cada slide vira um `group` "1 de 5".
+
+```tsx
+<Carousel labelledBy="destaques-titulo" heading={<Heading as="h2" id="destaques-titulo">…</Heading>}>
+  {items.map((item) => <FeaturedEventCard key={item.id} listing={item} />)}
+</Carousel>
+```
+
+- **Sem troca automática**: slide que anda sozinho tira o controle de quem lê (WCAG 2.2.2).
+- Setas (`Anterior`/`Próximo`) só a partir do tablet; no celular, arrastar. Desabilitam nas pontas.
+- O slide seguinte aparece cortado na borda — é o sinal de que há mais.
+- Slides chegam do servidor como `children`: o HTML tem todo o conteúdo, sem JS.
+- Barra de rolagem escondida pela utilidade `scrollbar-none` (`globals.css`).
+
 ### `Card`
+
+Só para o que se clica ou se compra (linha de anúncio, painel de ação). Texto de apoio e
+formulário ficam abertos, sem cartão.
 
 ```tsx
 <Card className="p-6 md:p-8">…</Card>
@@ -330,6 +371,19 @@ então **acessibilidade não depende de ninguém lembrar**.
 `error` pinta a borda, marca `aria-invalid` e renderiza a mensagem com `role="alert"`.
 `wrapperClassName` posiciona o campo; `className` vai no controle.
 
+### `PasswordTextfield`
+
+`Textfield` de senha com botão de mostrar/ocultar (44px, `aria-label` que troca entre
+"Mostrar senha" e "Ocultar senha"). Mesmas props do `Textfield`, sem `type`.
+
+```tsx
+<PasswordTextfield label="Senha" name="password" autoComplete="current-password" … />
+```
+
+Todo campo do `Field` liga `hint`/`error` ao input por `aria-describedby`, e tem 44px
+de altura mínima. Formulário com validação própria usa `noValidate` e passa a mensagem
+em `error` — nada de balão nativo do navegador.
+
 ### `SegmentedControl`
 
 Alterna entre duas ou três opções exclusivas que valem ser vistas ao mesmo tempo (um
@@ -361,13 +415,19 @@ das opções amarra o `value` e o `onChange`.
 
 ### `FormCard`
 
-Cartão estreito e centralizado de tela de formulário único — entrar, criar conta. O
-`title` vira o `<h1>`.
+Tela de formulário único — entrar, criar conta. O `title` vira o `<h1>`. O formulário
+fica aberto sobre o branco (o nome é herança do desenho com cartão).
+
+`aside` é o apoio, numa faixa `surface-tint`: coluna à direita no desktop, faixa abaixo
+no tablet, escondido no celular. `notice` é a versão de uma linha, só no celular, logo
+abaixo do subtítulo — o formulário nunca desce para baixo da dobra.
 
 ```tsx
 <FormCard
   title="Entrar"
   description="Bem-vindo de volta à Revende."
+  notice={<PaymentProtection variant="notice" />}
+  aside={<PaymentProtection />}
   footer={<>Não tem conta? <TextLink href={ROUTES.register}>Criar conta</TextLink></>}
 >
   <form onSubmit={handleSubmit} className="space-y-4">…</form>
@@ -418,7 +478,8 @@ bytes em vez de um pacote no JS compartilhado.
 <Icon name="map-pin" size="sm" className="text-brand-500" />
 ```
 
-Nomes: `search`, `map-pin`, `chevron-down`, `user`, `check`. Ícone novo entra no mapa
+Nomes: `search`, `map-pin`, `chevron-down`, `user`, `check`, `eye`, `eye-off`, `lock`,
+`shield-check`, `banknote`. Ícone novo entra no mapa
 `PATHS` do componente, no mesmo quadro de 24×24 e traço 2. É sempre decorativo
 (`aria-hidden`); botão só de ícone leva `aria-label` no botão:
 
@@ -469,7 +530,8 @@ atual. Pareie sempre com `breadcrumbJsonLd`.
 
 | Componente | Papel |
 | ---------- | ----- |
-| `ListingCard` | anúncio em grade (home, busca) |
+| `ListingCard` | anúncio em grade (home, busca); com `eventOfferCount`, avisa "Mais N ofertas deste evento" |
+| `FeaturedEventCard` | slide do carrossel de destaques: evento grande, "A partir de" com o menor preço, quem vende esse preço, "Ver as N ofertas" |
 | `ListingRow` | anúncio em linha (página do evento, meus anúncios); aceita `actions` |
 | `SellerLine` | **quem está vendendo** — linha própria, copy única |
 | `QuantityHint` | estoque restante, com ênfase só quando é o último |
@@ -484,6 +546,31 @@ sem depender de memória.
 → [`docs/negocio/confianca-do-vendedor.md`](docs/negocio/confianca-do-vendedor.md)
 
 ---
+
+### `EventPoster` (`@/components/listing`)
+
+Arte do evento. Com `imageUrl`, a foto (zoom de 3% no hover do card); sem, um cartaz
+tipográfico — data em `text-display`, nome, local, dois anéis no canto — marcado
+`aria-hidden`, porque a informação já está em texto ao lado. A cor sai de `posterTone()`:
+`brand-900`, `ink` ou `brand-800`, pela categoria (teatro e comédia, festival e show,
+festa e concerto) ou, sem categoria conhecida, pelo id do evento — a grade varia e o
+mesmo evento tem sempre a mesma cor. Proporção e cantos vêm de quem usa (`className`); selos entram como
+`children`.
+
+### Autenticação (`@/components/auth`)
+
+`GoogleSignInButton` (variante `neutral`, logo em `public/img/brands/google.svg`) e
+`ForgotPasswordButton`. Os dois ainda **não têm fluxo**: aparecem desabilitados com o
+selo "Em breve" — botão que parece funcionar e não faz nada é pior que botão nenhum.
+Quando o fluxo existir, cada um vira link/ação e perde o selo.
+
+### Confiança (`@/components/trust`)
+
+`PaymentProtection` explica como a compra é protegida — o único argumento de segurança
+da interface. Sempre aberto, sem cartão. `variant="panel"` (empilhado, para coluna),
+`"band"` (três colunas a partir do tablet, para faixa de página) ou `"notice"` (uma linha).
+O texto mora no componente e a regra de redação em
+[`docs/negocio/protecao-do-pagamento.md`](docs/negocio/protecao-do-pagamento.md).
 
 ### Header (`@/components/layout`)
 

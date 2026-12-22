@@ -42,7 +42,12 @@ export function useAnunciarHook() {
   const router = useRouter();
   const { checking } = useRequireAuth();
 
-  const fetchEvents = useCallback(() => eventService.list(), []);
+  // Os 60 eventos mais próximos: o teto de uma página da API. Busca por nome entra
+  // quando o catálogo passar disso.
+  const fetchEvents = useCallback(
+    async () => (await eventService.list({ size: 60 })).content,
+    [],
+  );
   const { data: events } = useAsync(fetchEvents, { initialData: [] });
 
   const [mode, setMode] = useState<EventMode>('existing');

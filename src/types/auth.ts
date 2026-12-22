@@ -1,5 +1,8 @@
 export interface AuthResponse {
+  /** Access token (JWT). Vale 1 hora no backend. */
   token: string;
+  /** Troca por uma sessão nova quando o access token vence. Rotaciona a cada uso. */
+  refreshToken: string;
   userId: number;
   name: string;
   email: string;

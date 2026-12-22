@@ -32,6 +32,7 @@ desce daí, e uma regra de negócio ganha de uma preferência visual.
 - [[confianca-do-vendedor]] — em C2C, reputação é metade do produto
 - [[transparencia-de-preco]] — todo custo antes do checkout
 - [[urgencia-honesta]] — escassez só com fato verificável
+- [[protecao-do-pagamento]] — o único argumento de segurança, e como redigi-lo
 
 ## Arquitetura
 
@@ -46,6 +47,7 @@ desce daí, e uma regra de negócio ganha de uma preferência visual.
 ## Design
 
 - [[principios-de-design]] — hub das regras visuais
+- [[direcao-visual]] — faixas, cartão só no clicável, fonte de título
 - [[design-tokens]] · [[hierarquia-visual]] · [[espacamento-e-layout]] · [[cor]]
 - [[tipografia]] · [[profundidade-e-sombras]] · [[imagens-e-icones]]
 - [[estados-e-feedback]] · [[microinteracoes]] · [[acessibilidade]]

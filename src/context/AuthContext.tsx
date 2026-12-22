@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { STORAGE_KEYS } from '@/config';
-import { storage } from '@/common/utils/storage';
+import { session } from '@/services/session';
 import type { AuthResponse, AuthUser } from '@/types';
 
 interface AuthContextValue {
@@ -22,21 +22,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // O storage só existe no browser, então a sessão é restaurada após hidratar.
   useEffect(() => {
-    setUser(storage.getJson<AuthUser>(STORAGE_KEYS.user));
+    setUser(session.user());
     setLoading(false);
+
+    // A sessão também muda fora daqui: o httpClient renova ou encerra sozinho, e
+    // outra aba pode entrar ou sair. Sem escutar, o header mostraria alguém logado
+    // com uma sessão que já não vale.
+    const unsubscribe = session.subscribe(setUser);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === STORAGE_KEYS.user) setUser(session.user());
+    };
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   const setSession = useCallback((auth: AuthResponse) => {
-    const { token, ...authUser } = auth;
-    storage.set(STORAGE_KEYS.token, token);
-    storage.setJson(STORAGE_KEYS.user, authUser);
-    setUser(authUser);
+    session.save(auth);
   }, []);
 
   const logout = useCallback(() => {
-    storage.remove(STORAGE_KEYS.token);
-    storage.remove(STORAGE_KEYS.user);
-    setUser(null);
+    session.clear();
   }, []);
 
   const value = useMemo<AuthContextValue>(

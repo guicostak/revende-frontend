@@ -22,9 +22,9 @@ export function ListingSearchField() {
         placeholder="Buscar evento, artista ou cidade"
         aria-label="Buscar ingressos"
         enterKeyHint="search"
-        className="min-h-11 min-w-0 flex-1 bg-transparent px-2 text-ink outline-none placeholder:text-muted"
+        className="min-h-11 min-w-0 flex-1 bg-transparent lg:min-h-9 px-2 text-ink outline-none placeholder:text-muted"
       />
-      <Button type="submit" iconOnly aria-label="Buscar">
+      <Button type="submit" size="adaptive" iconOnly aria-label="Buscar">
         <Icon name="search" />
       </Button>
     </form>

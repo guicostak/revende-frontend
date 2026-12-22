@@ -17,7 +17,28 @@ export interface ListingDto {
   quantity: number;
   description?: string;
   status: ListingStatus;
+  /** ISO 8601 — quando o anúncio foi publicado. */
+  createdAt?: string;
+  /**
+   * Ofertas ativas do mesmo evento, contando esta. Só vem na vitrine com
+   * `onePerEvent`; fora dela, ausente.
+   */
+  eventOfferCount?: number;
 }
+
+/**
+ * Filtros da vitrine. Somam-se: evento, cidade exata e `q`, que procura em nome do
+ * evento, cidade e categoria. Type alias pelo mesmo motivo de `EventFilters`.
+ */
+export type ListingFilters = {
+  eventId?: number;
+  city?: string;
+  q?: string;
+  /** Só a oferta mais barata de cada evento — a grade da home. */
+  onePerEvent?: boolean;
+  page?: number;
+  size?: number;
+};
 
 export interface CreateListingPayload {
   eventId: number;

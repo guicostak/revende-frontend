@@ -2,6 +2,9 @@ import { cache } from 'react';
 import { eventService, listingService } from '@/services';
 import type { EventDto, ListingDto } from '@/types';
 
+/** Teto da API por página. Evento com mais anúncios que isso pede paginação na tela. */
+const EVENT_LISTINGS_LIMIT = 60;
+
 export interface EventPageData {
   event: EventDto;
   listings: ListingDto[];
@@ -20,11 +23,11 @@ export interface EventPageData {
  */
 export const loadEventPage = cache(async (eventId: number): Promise<EventPageData | null> => {
   try {
-    const [event, listings] = await Promise.all([
+    const [event, page] = await Promise.all([
       eventService.getById(eventId),
-      listingService.list(eventId),
+      listingService.list({ eventId, size: EVENT_LISTINGS_LIMIT }),
     ]);
-    return { event, listings };
+    return { event, listings: page.content };
   } catch {
     return null;
   }
