@@ -3,10 +3,22 @@
 import { useId, useState } from 'react';
 import { cn } from '@/common/utils';
 import { Icon } from '@/components/ui/Icon';
+import { type AutocompleteOption, useAutocompleteHook } from './hooks/useAutocompleteHook';
 
-// `min-h-11`: 44px, o mesmo alvo de toque do botão.
+export type { AutocompleteOption };
+
+// `min-h-11`: 44px, o mesmo alvo de toque do botão. A cor da borda fica fora daqui.
 const CONTROL_CLASSES =
-  'min-h-11 w-full rounded-brand border border-line bg-surface px-4 py-2.5 text-sm text-ink outline-none transition-colors duration-fast placeholder:text-muted/70 focus:border-brand-500 disabled:bg-surface-muted disabled:text-muted';
+  'min-h-11 w-full rounded-brand border bg-surface px-4 py-2.5 text-sm text-ink outline-none transition-colors duration-fast placeholder:text-muted/70 disabled:bg-surface-muted disabled:text-muted';
+
+/**
+ * Uma cor de borda por estado, nunca duas: com `border-line` e `border-danger` juntas,
+ * quem vence é a ordem do CSS gerado (e vencia o cinza: o erro não aparecia na borda).
+ * O foco é `ink`, não `brand-500`: vermelho em campo se lê como erro.
+ */
+function borderClasses(error?: string): string {
+  return error ? 'border-danger' : 'border-line focus:border-ink';
+}
 
 interface FieldShellProps {
   label: string;
@@ -71,7 +83,7 @@ export function Textfield({
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, hint, error)}
-        className={cn(CONTROL_CLASSES, error && 'border-danger', className)}
+        className={cn(CONTROL_CLASSES, borderClasses(error), className)}
         {...props}
       />
     </FieldShell>
@@ -101,7 +113,7 @@ export function PasswordTextfield({
           type={visible ? 'text' : 'password'}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy(id, hint, error)}
-          className={cn(CONTROL_CLASSES, 'pr-12', error && 'border-danger', className)}
+          className={cn(CONTROL_CLASSES, 'pr-12', borderClasses(error), className)}
           {...props}
         />
         <button
@@ -141,7 +153,7 @@ export function Selectfield({
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, hint, error)}
-        className={cn(CONTROL_CLASSES, error && 'border-danger', className)}
+        className={cn(CONTROL_CLASSES, borderClasses(error), className)}
         {...props}
       >
         {children}
@@ -175,9 +187,110 @@ export function Textareafield({
         rows={rows}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, hint, error)}
-        className={cn(CONTROL_CLASSES, 'resize-y', error && 'border-danger', className)}
+        className={cn(CONTROL_CLASSES, 'resize-y', borderClasses(error), className)}
         {...props}
       />
     </FieldShell>
   );
 }
+
+interface AutocompletefieldProps<T extends AutocompleteOption>
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id' | 'value' | 'onChange' | 'onSelect'> {
+  label: string;
+  hint?: string;
+  error?: string;
+  wrapperClassName?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  /** Sugestões para o que está digitado. Quem usa filtra; o campo só mostra e navega. */
+  options: readonly T[];
+  onOptionSelect: (option: T) => void;
+}
+
+/**
+ * Campo de texto com sugestões (combobox). Continua aceitando texto livre: a lista
+ * ajuda a escrever certo, não trava quem não achar a opção.
+ */
+export function Autocompletefield<T extends AutocompleteOption>({
+  label,
+  hint,
+  error,
+  wrapperClassName,
+  className,
+  value,
+  onValueChange,
+  options,
+  onOptionSelect,
+  onFocus,
+  onBlur,
+  ...props
+}: AutocompletefieldProps<T>) {
+  const id = useId();
+  const listId = `${id}-options`;
+  const { expanded, activeIndex, choose, close, handleTyping, handleKeyDown, openList } = useAutocompleteHook(
+    options,
+    onOptionSelect,
+  );
+
+  return (
+    <FieldShell label={label} hint={hint} error={error} htmlFor={id} className={wrapperClassName}>
+      <div className="relative">
+        <input
+          id={id}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          aria-activedescendant={expanded && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy(id, hint, error)}
+          autoComplete="off"
+          value={value}
+          onChange={(event) => {
+            onValueChange(event.target.value);
+            handleTyping();
+          }}
+          onKeyDown={handleKeyDown}
+          onFocus={(event) => {
+            openList();
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            close();
+            onBlur?.(event);
+          }}
+          className={cn(CONTROL_CLASSES, borderClasses(error), className)}
+          {...props}
+        />
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          hidden={!expanded}
+          className="absolute inset-x-0 top-full z-dropdown mt-1 max-h-64 overflow-y-auto rounded-brand border border-line bg-surface py-1 shadow-card"
+        >
+          {options.map((option, index) => (
+            <li
+              key={option.key}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === activeIndex}
+              // `mousedown` tira o foco do campo antes do clique; sem o preventDefault a
+              // lista fecharia no blur e o clique cairia no vazio.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => choose(option)}
+              className={cn(
+                'flex min-h-11 cursor-pointer items-center justify-between gap-4 px-4 text-sm text-ink hover:bg-surface-muted',
+                index === activeIndex && 'bg-selected',
+              )}
+            >
+              <span className="truncate">{option.label}</span>
+              {option.detail && <span className="shrink-0 text-xs text-muted">{option.detail}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </FieldShell>
+  );
+}
+

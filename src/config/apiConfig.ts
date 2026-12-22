@@ -8,6 +8,10 @@ export const STORAGE_KEYS = {
   token: 'revende_token',
   refreshToken: 'revende_refresh_token',
   user: 'revende_user',
+  /** Cidade da vitrine escolhida ou detectada; vazio quer dizer "todas". */
+  cidadePreferida: 'revende_cidade',
+  /** A localização já foi pedida uma vez: não perguntar de novo a cada visita. */
+  localizacaoPedida: 'revende_localizacao_pedida',
 } as const;
 
 /**
@@ -20,6 +24,7 @@ export const API_ENDPOINTS = {
     login: '/api/auth/login',
     refresh: '/api/auth/refresh',
   },
+  categorias: '/api/categorias',
   events: {
     list: '/api/events',
     byId: (id: number) => `/api/events/${id}`,
@@ -31,4 +36,24 @@ export const API_ENDPOINTS = {
     mine: '/api/listings/me',
     markSold: (id: number) => `/api/listings/${id}/sold`,
   },
+} as const;
+
+/**
+ * Fontes públicas fora da API Revende. Só o servidor do Next fala com elas: o navegador
+ * recebe a versão enxuta pelas rotas de `APP_ENDPOINTS`.
+ */
+export const EXTERNAL_ENDPOINTS = {
+  /** Os 5.571 municípios em formato plano (2,4 MB). Ver `localidadeService`. */
+  ibgeMunicipios: 'https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado',
+  /**
+   * Latitude e longitude da sede de cada município (1,5 MB, licença MIT), com o mesmo
+   * código do IBGE. O IBGE não publica coordenadas na API de localidades.
+   */
+  coordenadasMunicipios: 'https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/json/municipios.json',
+} as const;
+
+/** Rotas de API do próprio Next (`src/app/api/`), servidas na mesma origem do site. */
+export const APP_ENDPOINTS = {
+  cidades: '/api/cidades',
+  cidadeMaisProxima: '/api/cidades/mais-proxima',
 } as const;

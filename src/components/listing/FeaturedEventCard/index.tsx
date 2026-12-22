@@ -1,68 +1,91 @@
-import Link from 'next/link';
 import { ROUTES } from '@/common/constants';
-import { eventProximityLabel, formatDateTime } from '@/common/utils';
-import { Badge, Heading, Icon, Price } from '@/components/ui';
+import { eventProximityLabel } from '@/common/utils';
+import { Badge, ButtonLink, Heading, Price } from '@/components/ui';
 import type { ListingDto } from '@/types';
 import { EventPoster } from '../EventPoster';
+import { LocalEData } from '../LocalEData';
 import { SellerLine } from '../SellerLine';
 
 interface FeaturedEventCardProps {
-  /** A oferta mais barata do evento, com `eventOfferCount` (vitrine com `onePerEvent`). */
+  /** O anúncio mais barato do evento, com `eventOfferCount` (vitrine com `onePerEvent`). */
   listing: ListingDto;
 }
 
 /**
- * Slide do carrossel de destaques da home: o evento grande, com o menor preço entre
- * as ofertas dele.
+ * Banner do carrossel de destaques da home: a foto (ou o cartaz) ocupa o slide inteiro e
+ * o texto fica na base, sobre um degradê escuro.
  *
- * O preço é de um anúncio real — o mais barato —, então quem vende aparece junto,
- * como em todo lugar onde um anúncio aparece (`docs/negocio/confianca-do-vendedor.md`).
+ * O preço é de um anúncio real — o mais barato —, então quem vende aparece junto, como em
+ * todo lugar onde um anúncio aparece (`docs/negocio/confianca-do-vendedor.md`).
+ *
+ * O botão é o único link: o `::after` dele estica a área de clique sobre o banner todo,
+ * sem aninhar um link dentro de outro.
  */
 export function FeaturedEventCard({ listing }: FeaturedEventCardProps) {
   const { event } = listing;
   const proximity = eventProximityLabel(event.date);
   const offers = listing.eventOfferCount ?? 1;
+  const action = offers === 1 ? 'Ver o anúncio' : `Ver os ${offers} anúncios`;
+  // "Último ingresso" só quando é verdade para o evento: um anúncio só, com um ingresso.
+  const lastTicket = offers === 1 && listing.quantity === 1;
 
   return (
-    <Link
-      href={ROUTES.event(event.id)}
-      className="group grid h-full overflow-hidden rounded-brand border border-line bg-surface transition-shadow duration-base hover:shadow-card md:grid-cols-2"
-    >
-      <EventPoster
-        event={event}
-        sizes="(max-width: 768px) 92vw, 40vw"
-        className="aspect-video md:aspect-auto md:min-h-full"
-      >
-        {proximity && (
-          <Badge overlay tone="warning" className="absolute left-4 top-4">
-            {proximity}
-          </Badge>
-        )}
-      </EventPoster>
+    <article className="group relative h-full overflow-hidden rounded-brand bg-ink text-on-brand">
+      <EventPoster event={event} variant="backdrop" sizes="(max-width: 1024px) 92vw, 66rem" />
+      {/* Película só sobre foto: é ela que garante 4.5:1 para o texto branco em qualquer imagem. */}
+      {event.imageUrl && (
+        <>
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-ink/30 via-ink/60 to-ink/90" />
+          {/* No desktop o texto fica à esquerda: escurecer esse lado tira a foto da disputa com o preço. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 hidden bg-linear-to-r from-ink/70 via-ink/20 to-transparent md:block"
+          />
+        </>
+      )}
 
-      <div className="flex flex-col p-4 md:p-6">
-        <p className="text-eyebrow uppercase text-muted">
-          {formatDateTime(event.date)} · {event.city}
-        </p>
-        <Heading as="h3" size="section" className="mt-1 line-clamp-2">
-          {event.name}
-        </Heading>
-        <p className="mt-1 line-clamp-1 text-sm text-muted">
-          {event.venue}
-          {event.category && ` · ${event.category}`}
-        </p>
-
-        <div className="mt-auto pt-4">
-          <p className="text-sm text-muted">A partir de</p>
-          <Price price={listing.price} originalPrice={listing.originalPrice} size="lg" className="mt-1" />
-          <SellerLine name={listing.sellerName} className="mt-2" />
+      <div className="relative flex h-full min-h-104 flex-col justify-between gap-8 p-6 md:min-h-96 md:p-8 lg:min-h-104">
+        <div className="flex flex-wrap items-center gap-2">
+          {proximity && (
+            <Badge overlay tone="brand">
+              {proximity}
+            </Badge>
+          )}
+          {lastTicket && (
+            <Badge overlay tone="brand">
+              Último ingresso
+            </Badge>
+          )}
+          {event.category && <Badge tone="inverse">{event.category}</Badge>}
         </div>
 
-        <p className="mt-4 flex items-center gap-1 border-t border-line pt-3 text-sm font-semibold text-brand-700">
-          {offers === 1 ? 'Ver a oferta' : `Ver as ${offers} ofertas`}
-          <Icon name="arrow-right" size="sm" className="transition-transform duration-base motion-safe:group-hover:translate-x-1" />
-        </p>
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <Heading as="h3" size="banner" tone="onBrand" className="line-clamp-2">
+              {event.name}
+            </Heading>
+            <LocalEData date={event.date} city={event.city} venue={event.venue} tone="inverse" className="mt-2" />
+            <SellerLine name={listing.sellerName} tone="inverse" className="mt-2" />
+
+            <p className="mt-4 text-xs text-on-brand/80">A partir de</p>
+            <Price
+              price={listing.price}
+              originalPrice={listing.originalPrice}
+              size="lg"
+              tone="inverse"
+              className="mt-1"
+            />
+          </div>
+
+          <ButtonLink
+            href={ROUTES.event(event.id)}
+            aria-label={`${action} de ${event.name}`}
+            className="w-full shrink-0 after:absolute after:inset-0 after:content-[''] md:w-auto"
+          >
+            {action}
+          </ButtonLink>
+        </div>
       </div>
-    </Link>
+    </article>
   );
 }

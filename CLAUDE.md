@@ -144,6 +144,8 @@ src/
 │   ├── globals.css          # Reset + design tokens (@theme do Tailwind)
 │   ├── robots.ts            # robots.txt
 │   ├── sitemap.ts           # sitemap.xml dinâmico (lê eventos da API)
+│   ├── api/cidades/route.ts # municípios do IBGE, enxutos e cacheados para o navegador
+│   ├── api/cidades/mais-proxima/route.ts # município de uma posição (POST), sem terceiros
 │   ├── not-found.tsx        # 404
 │   ├── page.tsx             # Home (server)
 │   ├── loaders/             # Carga de dados da Home (equivalente server do hook)
@@ -156,20 +158,23 @@ src/
 ├── components/
 │   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Container,
 │   │                        #   Heading, Eyebrow, TextLink, FormCard, Icon,
-│   │                        #   Popover, SegmentedControl, Price, Logo, Section...
+│   │                        #   Popover, SegmentedControl, Price, Logo, Section, ScrollRow...
 │   ├── layout/              # Navbar, AccountMenu, Footer
 │   ├── seo/                 # JsonLd
 │   ├── trust/               # PaymentProtection (único argumento de segurança)
-│   ├── auth/                # GoogleSignInButton, ForgotPasswordButton (ainda sem fluxo)
-│   └── listing/             # Domínio: ListingCard, ListingRow, SellerLine, EventPoster,
+│   ├── auth/                # AuthModal(+Provider), LoginForm, RegisterForm,
+│   │                        #   GoogleSignInButton, ForgotPasswordButton (ainda sem fluxo)
+│   └── listing/             # Domínio: ListingCard, ListingRow, SellerLine, LocalEData, EventPoster,
 │                            #   QuantityHint, BuyButton, ListingSearchField,
-│                            #   CityPicker
+│                            #   CityPicker, CidadeField, CategoriaCard
 │
 ├── services/                # Camada de acesso à API — ÚNICO lugar com `fetch`
 │   ├── httpClient.ts        # fetch + token + JSON + ApiError
 │   ├── authService.ts
 │   ├── eventService.ts
-│   └── listingService.ts
+│   ├── listingService.ts
+│   ├── categoriaService.ts  # lista curada de categorias
+│   └── localidadeService.ts # municípios do IBGE (fonte pública, via `fetchJson`)
 │
 ├── hooks/                   # Hooks reutilizáveis (useAsync, useForm, useRequireAuth)
 ├── context/                 # React Context (AuthContext)
@@ -202,11 +207,13 @@ app/ (páginas)  →  components/  →  hooks/  →  services/  →  config/ + t
 - **Hook** (`app/**/hooks/useXHook.ts`): todo o estado, validação, orquestração e
   navegação da página. É onde a lógica mora.
 - **Service** (`services/*.ts`): fala com a API. Recebe e devolve tipos de `types/`.
-- **Nunca** chame `fetch` fora de `services/httpClient.ts`.
+- **Nunca** chame `fetch` fora de `services/httpClient.ts`. Fonte pública fora da API (IBGE) usa
+  `fetchJson` do mesmo arquivo, com a URL em `EXTERNAL_ENDPOINTS`, e chega ao navegador por
+  uma rota de `app/api/` — nunca o navegador direto na fonte.
 - **Nunca** monte URL de API na mão — use `API_ENDPOINTS` em `config/apiConfig.ts`.
 - **Nunca** escreva um path de rota literal (`"/login"`) — use `ROUTES` em
   `common/constants/routes.ts`. Vitrine filtrada: `ROUTES.search({ query, city })`, com
-  os nomes de parâmetro de `SEARCH_PARAMS` (`q`, `cidade`).
+  os nomes de parâmetro de `SEARCH_PARAMS` (`q`, `cidade`, `categoria`).
 
 ### 2. Padrão "componente + hook" (herdado do projeto antigo)
 
@@ -270,6 +277,8 @@ O `fetcher` **precisa** estar em `useCallback`, senão a busca dispara a cada re
 - Página protegida usa `useRequireAuth()` e renderiza `<PageLoader />` enquanto
   `checking` for `true`.
 - `localStorage` só via `common/utils/storage.ts` (o servidor não tem `window`).
+- **Entrar e criar conta são modal**, não tela: `useAuthModal().openAuthModal(...)`.
+  `/login` e `/cadastro` ficam como reserva. → `docs/design/heuristicas-ux.md`
 
 ---
 
@@ -295,12 +304,12 @@ lidos em JS (`window.matchMedia`, `style` calculado). Em JSX use a classe, nunca
 | `ink`             | `#2b2a2a`   | `textColor`              |
 | `muted`           | `#575555`   | `darkGrey`               |
 | `surface`         | `#ffffff`   | `mainBackground`         |
-| `surface-tint`    | `#fdf6f7`   | novo — faixa editorial (no lugar do cinza) |
 | `surface-muted`   | `#efefef`   | `secondBackground`       |
 | `line`            | `rgba(0,0,0,.17)` | `borderColor`      |
 | `selected`        | `rgba(232,44,79,.13)` | `selected`     |
 | `success` / `danger` / `warning` | — | novos                  |
 | `on-brand`        | `#ffffff`   | novo — texto sobre cor cheia |
+| `on-ink-muted` / `line-inverse` | branco a 72% / 15% | novo — texto e linha do rodapé escuro |
 | `overlay`         | `rgba(0,0,0,.325)` | fundo do `Modal`   |
 
 Use `bg-brand-500`, `text-ink`, `text-muted`, `border-line`. **Não** use as paletas
@@ -377,7 +386,8 @@ Vindo do levantamento em Sympla, Ingresso.com, OLX e Mercado Livre:
     atual grande embaixo, `% OFF` em destaque — é a convenção que o comprador brasileiro
     já lê. Taxa, quando existir, entra dentro do mesmo componente.
 11. **Data e cidade em todo card de anúncio.** Ingresso se decide por o quê, quando e
-    onde; esconder um dos três força um clique inútil.
+    onde; esconder um dos três força um clique inútil. Use `<LocalEData>` (pino e
+    calendário), a mesma linha em todo lugar.
 12. **Vendedor tem linha própria** — use `<SellerLine>`. É o que se avalia antes do preço.
 13. **Escassez vem de `quantity` e `event.date`** — use `<QuantityHint>` e
     `eventProximityLabel()`. Nada de contador inventado.
@@ -411,8 +421,14 @@ Checklist completo: `docs/seo/checklist-seo.md`.
 
 ## Convenções de código
 
-- **Idioma**: código, tipos e nomes em inglês; texto de interface, comentários e
-  mensagens de erro em português.
+- **Idioma — domínio em português, mecanismo em inglês** (decisão registrada na ADR-0006
+  do `revende-backend`; detalhe em `docs/arquitetura/convencoes-de-codigo.md`). Tipo,
+  componente, service, hook e função **de domínio** em português, sem acento: `Cidade`,
+  `CidadeField`, `localidadeService`, `buscarCidades`. Primitivo de UI, infraestrutura e
+  papel técnico em inglês: `Button`, `Autocompletefield`, `httpClient`, `use…Hook`,
+  `handle…`. Texto de interface, comentários e mensagens de erro, em português. Sem renomeação
+  em massa: o que já existe em inglês (`Listing…`, `Event…`) fica, e só muda junto com o
+  backend quando aquele agregado for remodelado.
 - **Imports**: sempre com o alias `@/` (`@/services`, `@/components/ui`). Nada de `../../`.
 - Ordem: libs externas → `@/` → relativos.
 - **Tipos**: sem `any`. Use `unknown` + narrowing. `import type` para tipos.
@@ -523,10 +539,40 @@ reserva o lugar de cada uma:
 
 ### Produto
 
+- **Páginas institucionais**: o rodapé (desenho da Ticketmaster, decisão de 2026-12-22)
+  já aponta para ajuda, como funciona, quem somos, trabalhe com a gente, termos de uso e
+  as políticas de compra, cookies e privacidade (`ROUTES`). Nenhuma existe: dão 404 até
+  serem escritas. Com os termos e a privacidade, o cadastro ganha "Ao criar sua conta,
+  você concorda com os Termos de Uso e a Política de Privacidade." acima do botão.
+- **Razão social, CNPJ, endereço e redes sociais**: em `config/institucional.ts`, **de
+  exemplo**. Enquanto `DADOS_INSTITUCIONAIS_SAO_EXEMPLO` for `true`, o rodapé só os mostra
+  fora de produção — CNPJ inventado no site publicado é informação falsa ao consumidor.
+- **Telefone**: saiu do cadastro (fricção). A API aceita; volta quando for usado — no
+  anúncio ou no perfil de quem vende.
+- **Cidade é texto, sem tabela** (decisão de 2026-12-22): o backend guarda só o nome, e a
+  padronização é do front — `CidadeField` só aceita município do IBGE, e o envio de
+  `/anunciar` confere de novo (`cidadeParaEnvio`). Se o IBGE estiver fora, o texto passa
+  como digitado. A UF não é guardada, e há 232 nomes repetidos entre estados.
+- **Categoria**: uma por evento, escolhida da lista de `GET /api/categorias`; o evento
+  envia o slug em `categoria`. Lista revista em 2026-12-22 contra Sympla, Eventim e
+  Ingresso.com (V8 do backend; critério na nota `Categoria` de lá): Shows, Festivais,
+  Esportes, Festas, Teatro e espetáculos, Stand-up, Infantil e família. A home tem a
+  fileira "Explore por categoria" (`ScrollRow` + `CategoriaCard`, como as coleções da
+  Sympla), que filtra a vitrine por `?categoria=<slug>` — a API filtra pela chave do evento,
+  não pelo texto. Foto e frase de cada categoria são escolhidas à mão
+  (`CategoriaCard/helpers/apresentacao.ts`); categoria nova sem elas sai com o fundo da marca.
+  Categoria sem anúncio aparece do mesmo jeito e leva a uma vitrine vazia — falta a API
+  dizer quantos eventos cada uma tem.
+- **Cidade da vitrine**: `CityPicker` no header, como na Sympla. Na primeira visita à home
+  pede a localização do navegador; `/api/cidades/mais-proxima` acha o município no nosso
+  servidor (base pública de coordenadas), sem mandar a posição a terceiros. Só abre
+  filtrado se houver ingresso naquela cidade. A escolha fica em `STORAGE_KEYS.cidadePreferida`.
 - **Recuperação de senha**: o backend já tem `POST /api/auth/forgot-password` e
   `/reset-password` (branch `feat/recuperacao-de-senha`). Faltam as telas
   `/esqueci-senha` e `/redefinir-senha`; o botão no login está desabilitado, "Em breve".
 - **Entrar com Google**: botão visível e desabilitado. Falta OAuth no backend.
+- **Página "Sobre"**: vai receber a explicação da proteção do pagamento
+  (`PaymentProtection variant="band"`), que saiu da home para ela ficar enxuta.
 
 - O botão "Comprar" na página do evento ainda não tem fluxo de checkout.
 - Sem barra fixa de compra no mobile na página do evento.

@@ -5,22 +5,37 @@ fonte: [clean-code, pragmatic-programmer]
 
 # Convenções de código
 
-## Idioma
+## Idioma — domínio em português, mecanismo em inglês
 
-- **Código, tipos, funções, variáveis**: inglês.
-- **Texto de interface, comentários, mensagens de erro, nomes de rota**: português.
+Decisão de 2026-12-22, a mesma nos dois repositórios (ADR-0006 do `revende-backend`).
 
-Motivo: o código conversa com bibliotecas em inglês; a interface conversa com o usuário
-brasileiro. Misturar dentro de uma mesma camada é que confunde.
+| Em português, sem acento | Em inglês |
+| ------------------------ | --------- |
+| Tipo, componente, service, hook e função **de domínio**: `Cidade`, `CidadeField`, `localidadeService`, `buscarCidades` | Primitivo de UI sem domínio: `Button`, `Autocompletefield`, `Carousel` |
+| Campo e rota da API que espelham o backend: `/api/cidades`, `nome` | Infraestrutura: `httpClient`, `fetchJson`, `normalizeForSearch` |
+| Constante de regra: `TAMANHO_MINIMO_DA_BUSCA` | Convenção do React: `use…Hook`, `handle…`, `on…`, `set…` |
+| Texto de interface, comentários, mensagens de erro, rotas de página | Props que imitam o HTML: `value`, `onChange`, `name`, `required` |
+
+O nome junta os dois: termo do domínio + papel técnico — `CidadeField`,
+`useCidadeFieldHook`, `setCidadeDoEvento`.
+
+Motivo: a conversa, a tela e as regras dizem *anúncio*, *evento*, *cidade*; o código dizia
+`TicketListing`, que ninguém do negócio usa e que se lê como "lista". A linguagem ubíqua do
+DDD pede a mesma palavra nos dois lugares. O mecanismo fica em inglês porque conversa com
+React, Next e o próprio HTML.
+
+**Sem renomeação em massa**: código novo já nasce em português; o que existe em inglês
+(`Listing…`, `Event…`) fica, e só muda junto com o backend quando aquele agregado for
+remodelado — e aí inteiro, nunca só um lado.
 
 ## Nomes
 
 | Coisa            | Padrão                  | Exemplo             |
 | ---------------- | ----------------------- | ------------------- |
-| Componente       | `PascalCase`            | `ListingCard`       |
+| Componente       | `PascalCase`            | `CidadeField`       |
 | Hook de tela     | `use<Nome>Hook`         | `useAnunciarHook`   |
 | Hook genérico    | `use<Coisa>`            | `useAsync`          |
-| Service          | `<domínio>Service`      | `listingService`    |
+| Service          | `<domínio>Service`      | `localidadeService` |
 | Constante        | `SCREAMING_SNAKE_CASE`  | `TICKET_TYPE_LABELS`|
 | Arquivo de componente | sempre `index.tsx` na pasta do componente | |
 

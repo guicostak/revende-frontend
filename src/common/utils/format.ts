@@ -23,6 +23,31 @@ export function formatDateTime(iso: string): string {
   });
 }
 
+/**
+ * Quando é o evento, no formato curto que o comprador lê nos sites de ingresso:
+ * "Sáb, 1 mai 2027 · 21h" (ou "21h30"). Dia da semana porque é por ele que se decide
+ * se dá para ir; sem os pontos de abreviação do `Intl`, que poluem a linha.
+ */
+export function dataDoEvento(iso: string): string {
+  const parte = Object.fromEntries(
+    new Intl.DateTimeFormat(LOCALE, {
+      timeZone: DISPLAY_TIME_ZONE,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(iso))
+      .map(({ type, value }) => [type, value.replace('.', '')]),
+  );
+  const diaDaSemana = parte.weekday.charAt(0).toUpperCase() + parte.weekday.slice(1);
+  const hora = parte.minute === '00' ? `${parte.hour}h` : `${parte.hour}h${parte.minute}`;
+  return `${diaDaSemana}, ${parte.day} ${parte.month} ${parte.year} · ${hora}`;
+}
+
 /** Formata uma data ISO sem o horário. */
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(LOCALE, {

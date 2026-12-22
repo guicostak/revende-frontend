@@ -23,9 +23,6 @@
   --color-muted: #575555;        /* darkGrey */
   --color-surface: #ffffff;      /* mainBackground */
   --color-surface-muted: #efefef;/* secondBackground */
-  /* Rubor quase branco, da família do brand-500: as faixas grandes da página (abertura,
-     proteção, rodapé). O cinza em área grande deixava o site apagado. */
-  --color-surface-tint: #fdf6f7;
   --color-line: rgba(0, 0, 0, 0.17); /* borderColor */
   --color-selected: rgba(232, 44, 79, 0.13);
 
@@ -40,6 +37,9 @@
    * valor de hoje, "cor que contrasta com o fundo sólido" é o conceito.
    */
   --color-on-brand: #ffffff;
+  /* Texto secundário e linha sobre fundo `ink` (rodapé). Branco a 72% dá ~9:1 de contraste. */
+  --color-on-ink-muted: rgba(255, 255, 255, 0.72);
+  --color-line-inverse: rgba(255, 255, 255, 0.15);
 
   /* Fundo escurecido atrás de diálogo — fundo do Modal do projeto antigo */
   --color-overlay: rgba(0, 0, 0, 0.325);
@@ -65,6 +65,13 @@
   --text-display--line-height: 1.1;
   --text-display--font-weight: 800;
   --text-display--letter-spacing: -0.02em;
+
+  /* Nome do evento no banner do carrossel: 24px no celular, 36px no desktop. Fluido como o
+     display, mas um degrau abaixo — o h1 da página continua sendo o maior texto. */
+  --text-title-banner: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  --text-title-banner--line-height: 1.1;
+  --text-title-banner--font-weight: 800;
+  --text-title-banner--letter-spacing: -0.02em;
 
   --text-title-page: 1.5rem;
   --text-title-page--line-height: 2rem;
@@ -180,10 +187,12 @@
     box-sizing: border-box;
   }
 
+  /* `clip`, não `hidden`: `hidden` faz do body um contêiner de rolagem, e o header
+     `sticky` passava a grudar no body (que rola junto) em vez de na tela. */
   html,
   body {
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {

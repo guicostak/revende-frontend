@@ -11,7 +11,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: [ROUTES.createListing, ROUTES.myListings],
+      // `/api/` são dados para os componentes, não páginas.
+      disallow: [ROUTES.createListing, ROUTES.myListings, '/api/'],
     },
     sitemap: absoluteUrl('/sitemap.xml'),
   };

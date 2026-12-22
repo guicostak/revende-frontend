@@ -1,7 +1,4 @@
-/** Minúsculas e sem acento: "São Paulo" e "sao paulo" são a mesma busca. */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-}
+import { normalizeForSearch as normalize } from '@/common/utils';
 
 /** Filtra a lista pelo que foi digitado, em qualquer parte do nome. */
 export function filterCities(cities: string[], term: string): string[] {

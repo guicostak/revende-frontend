@@ -1,6 +1,6 @@
 import { cn } from '@/common/utils';
 
-export type BadgeTone = 'brand' | 'neutral' | 'success' | 'danger' | 'warning';
+export type BadgeTone = 'brand' | 'neutral' | 'success' | 'danger' | 'warning' | 'inverse';
 
 const TONE_TEXT: Record<BadgeTone, string> = {
   brand: 'text-brand-700',
@@ -8,6 +8,8 @@ const TONE_TEXT: Record<BadgeTone, string> = {
   success: 'text-success',
   danger: 'text-danger',
   warning: 'text-warning',
+  // Sobre foto ou fundo escuro, informação secundária (categoria): vidro claro, texto branco.
+  inverse: 'text-on-brand',
 };
 
 const TONE_BG: Record<BadgeTone, string> = {
@@ -16,6 +18,7 @@ const TONE_BG: Record<BadgeTone, string> = {
   success: 'bg-success/10',
   danger: 'bg-danger/10',
   warning: 'bg-warning/10',
+  inverse: 'bg-on-brand/20',
 };
 
 interface BadgeProps {

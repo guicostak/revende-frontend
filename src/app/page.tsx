@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { seoDescription, seoTitle } from '@/common/utils';
 import { SITE } from '@/config';
-import { FeaturedEventCard, ListingCard } from '@/components/listing';
+import { CategoriaCard, FeaturedEventCard, ListingCard } from '@/components/listing';
 import { PaymentProtection } from '@/components/trust';
-import { Alert, Carousel, EmptyState, Eyebrow, Heading, Section } from '@/components/ui';
+import { ROUTES } from '@/common/constants';
+import { Alert, ButtonLink, Carousel, EmptyState, Heading, ScrollRow, Section, TextLink } from '@/components/ui';
+import { tituloDaVitrine } from './helpers/tituloDaVitrine';
 import { loadHomePage } from './loaders/homeLoader';
 
 export const metadata: Metadata = {
@@ -11,46 +13,46 @@ export const metadata: Metadata = {
   // a home precisa carregar a marca no título.
   title: { absolute: `${seoTitle('Ingressos de revenda para shows e eventos')} · ${SITE.name}` },
   description: seoDescription(
-    'Compre e revenda ingressos de shows, festivais e eventos com segurança. Encontre ingresso para evento esgotado ou repasse o que você não vai usar.',
+    'Compre ingresso de quem não vai mais ao show, com o valor retido até a entrega. Ou revenda o seu ingresso de festival, teatro ou show que você não vai usar.',
   ),
   alternates: { canonical: '/' },
 };
 
-/** Título da vitrine: diz o que está sendo mostrado, com busca e cidade. */
-function resultsTitle(query: string, city: string): string {
-  if (query && city) return `Resultados para "${query}" em ${city}`;
-  if (query) return `Resultados para "${query}"`;
-  if (city) return `Ingressos à venda em ${city}`;
-  return 'Ingressos à venda';
-}
-
 interface HomePageProps {
-  searchParams: Promise<{ q?: string; cidade?: string }>;
+  searchParams: Promise<{ q?: string; cidade?: string; categoria?: string }>;
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const { q = '', cidade = '' } = await searchParams;
-  const { listings: results, featured, total, error } = await loadHomePage(q, cidade);
-  const filtered = Boolean(q || cidade);
+  const { q = '', cidade = '', categoria = '' } = await searchParams;
+  const {
+    listings: results,
+    featured,
+    categorias,
+    categoriaAtual,
+    total,
+    error,
+  } = await loadHomePage(q, cidade, categoria);
+  const filtered = Boolean(q || cidade || categoria);
 
   return (
     <>
-      <Section tone="tint" spacing="lg" as="div">
-        <Eyebrow>Revenda de ingressos entre pessoas</Eyebrow>
-        <Heading as="h1" size="display" className="mt-2 max-w-2xl">
-          Ingressos de quem não vai mais, com pagamento protegido
+      <Section as="div">
+        {/* Home enxuta: título, uma linha de proteção e os ingressos. A explicação longa
+            (como a proteção funciona) fica para a página "Sobre". */}
+        <Heading as="h1" size="display" className="text-balance">
+          Compre ingressos de <span className="text-brand-600">quem não vai mais</span>
         </Heading>
-        <p className="mt-4 max-w-2xl text-pretty text-muted md:text-lg">
-          Ache ingresso para o evento esgotado ou repasse o que você não vai usar.
-        </p>
+        <div className="mt-2">
+          <PaymentProtection variant="notice" />
+        </div>
 
         {featured.length > 0 && (
-          <div className="mt-8 md:mt-12">
+          <div className="mt-8">
             <Carousel
               labelledBy="destaques-titulo"
               heading={
                 <Heading as="h2" id="destaques-titulo">
-                  Eventos com mais ofertas
+                  Ingressos à venda
                 </Heading>
               }
             >
@@ -60,13 +62,47 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </Carousel>
           </div>
         )}
+
+        {/* Entrada por tipo de evento, como as coleções da Sympla. Mesmo bloco do carrossel,
+            sem linha entre os dois: é a mesma descoberta. Some na busca e com uma categoria
+            escolhida — ali a pessoa já disse o que quer. */}
+        {categorias.length > 0 && !q && !categoriaAtual && (
+          <section aria-labelledby="categorias-titulo" className="mt-8 md:mt-12">
+            <ScrollRow
+              labelledBy="categorias-titulo"
+              heading={
+                <Heading as="h2" id="categorias-titulo">
+                  Explore por categoria
+                </Heading>
+              }
+            >
+              {categorias.map((item) => (
+                <CategoriaCard
+                  key={item.slug}
+                  categoria={item}
+                  href={ROUTES.search({ categoria: item.slug, city: cidade })}
+                />
+              ))}
+            </ScrollRow>
+          </section>
+        )}
       </Section>
 
-      <Section labelledBy="vitrine-titulo">
+
+      <Section labelledBy="vitrine-titulo" divided>
+        {/* A cidade se escolhe no header; o título diz qual está valendo. */}
         <div className="mb-6 flex items-end justify-between gap-4">
-          <Heading as="h2" id="vitrine-titulo">
-            {resultsTitle(q, cidade)}
-          </Heading>
+          <div>
+            <Heading as="h2" id="vitrine-titulo">
+              {tituloDaVitrine({ query: q, city: cidade, categoria: categoriaAtual?.nome })}
+            </Heading>
+            {/* Sem resultado, o estado vazio já oferece "Ver todos os eventos". */}
+            {categoriaAtual && results.length > 0 && (
+              <TextLink href={ROUTES.search({ city: cidade })} className="mt-1 inline-block text-sm">
+                Ver todas as categorias
+              </TextLink>
+            )}
+          </div>
           <span className="shrink-0 text-sm text-muted">
             {total === 1 ? '1 evento' : `${total} eventos`}
           </span>
@@ -83,11 +119,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {!error && results.length === 0 && (
           <EmptyState
-            title={filtered ? 'Nenhum ingresso encontrado' : 'Nenhum ingresso à venda no momento'}
-            description={
-              filtered
-                ? 'Tente outro evento, outra cidade ou "Todas as cidades" no topo da página.'
-                : 'Assim que alguém anunciar um ingresso, ele aparece aqui.'
+            title={filtered ? 'Ninguém está revendendo isso agora' : 'Ainda não tem ingresso à venda'}
+            action={
+              filtered ? (
+                <ButtonLink href={ROUTES.home} variant="secondary">
+                  Ver todos os eventos
+                </ButtonLink>
+              ) : (
+                <ButtonLink href={ROUTES.createListing}>Anunciar meu ingresso</ButtonLink>
+              )
             }
           />
         )}
@@ -99,10 +139,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             ))}
           </div>
         )}
-      </Section>
-
-      <Section tone="tint" as="div">
-        <PaymentProtection variant="band" />
       </Section>
     </>
   );

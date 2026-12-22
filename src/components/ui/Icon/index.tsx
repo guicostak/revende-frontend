@@ -20,7 +20,38 @@ const PATHS = {
       <circle cx="12" cy="10" r="2.5" />
     </>
   ),
+  locate: (
+    <>
+      <circle cx="12" cy="12" r="7" />
+      <path d="M2 12h3m14 0h3M12 2v3m0 14v3" />
+    </>
+  ),
+  // Redes sociais: traço, no mesmo quadro dos outros — não o logotipo cheio de cada marca.
+  instagram: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </>
+  ),
+  facebook: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />,
+  linkedin: (
+    <>
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+      <path d="M2 9h4v12H2z" />
+      <circle cx="4" cy="4" r="2" />
+    </>
+  ),
+  tiktok: <path d="M14 3v12.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.6 2.8 2.7 4.6 5.5 5" />,
   'chevron-down': <path d="m6 9 6 6 6-6" />,
+  'chevron-right': <path d="m9 6 6 6-6 6" />,
+  'chevron-left': <path d="m15 6-6 6 6 6" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M8 3v4m8-4v4M3 10h18" />
+    </>
+  ),
   'arrow-right': <path d="M5 12h14m-6-6 6 6-6 6" />,
   user: (
     <>
@@ -60,6 +91,7 @@ const PATHS = {
       <circle cx="12" cy="12" r="2.5" />
     </>
   ),
+  close: <path d="M6 6l12 12M18 6 6 18" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

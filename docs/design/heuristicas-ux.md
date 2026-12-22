@@ -58,6 +58,35 @@ como volto. Navbar fixa + `<PageHeader>` com título + link de volta.
 
 `/evento/[id]` tem breadcrumb (`Início › <evento>`). Ver [[arquitetura-de-informacao]].
 
+## Entrar sem sair da página
+
+Entrar e criar conta abrem um **modal sobre a página** (`AuthModal`), como na Sympla — não
+uma tela própria. Quem estava vendo um evento e decidiu entrar continua no evento: a
+página por trás não some, e fechar o modal (Esc, clique fora, "Fechar") devolve a pessoa
+exatamente onde estava. Trocar entre entrar e criar conta troca o conteúdo do mesmo modal.
+
+Quando a ação pedida exige conta ("Quero vender"), o modal abre com `redirectTo`: criada a
+conta, a pessoa segue para onde queria ir, sem refazer o clique.
+
+`/login` e `/cadastro` continuam existindo como reserva — link direto e redirecionamento
+de página protegida — com os mesmos formulários (`LoginForm`, `RegisterForm`).
+
+Heurísticas: controle e liberdade do usuário (sair sem perder nada), consistência (um
+formulário só), e "onde estou?" respondido pela página que continua visível.
+
+### O formulário dentro do modal (avaliação do Gemini, 2026-12-22)
+
+- **Só o que se usa agora.** Criar conta pede nome, e-mail e senha. O telefone saiu: não
+  serve para nada antes de anunciar, e cada campo a mais é gente que desiste no meio. O
+  nome continua completo porque é ele que aparece em "Vendido por" — é sinal de confiança.
+- **Validação igual nos dois.** Entrar e criar conta validam no envio, com mensagem
+  embaixo do campo e borda `danger`; corrigir o campo apaga o erro dele. Nada de balão
+  nativo do navegador (`noValidate`).
+- **Erro com saída.** "Já existe uma conta com este e-mail." traz "Entrar com este
+  e-mail", que troca para entrar com o e-mail preenchido e o foco na senha.
+- **Sem aviso de segurança no modal.** "Compre e revenda com segurança" fala de uma
+  transação; no modal a pessoa só entra. O aviso continua na home e no rodapé.
+
 ## Custo de abandono
 
 O caminho crítico do produto é **buscar → ver evento → comprar** e **anunciar**. Fricção

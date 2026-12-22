@@ -1,4 +1,5 @@
 export * from './BuyButton';
+export * from './CidadeField';
 export * from './CityPicker';
 export * from './EventPoster';
 export * from './FeaturedEventCard';
@@ -7,3 +8,5 @@ export * from './ListingRow';
 export * from './ListingSearchField';
 export * from './QuantityHint';
 export * from './SellerLine';
+export * from './CategoriaCard';
+export * from './LocalEData';

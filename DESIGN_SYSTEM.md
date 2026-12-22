@@ -32,7 +32,6 @@ calculado, cor de meta tag). Em JSX use sempre a classe, nunca `theme.color.*`.
 | `ink` | `text-ink` | `#2b2a2a` | texto principal |
 | `muted` | `text-muted` | `#575555` | texto secundário, label, metadado |
 | `surface` | `bg-surface` | `#ffffff` | fundo de card, input, barra |
-| `surface-tint` | `bg-surface-tint` | `#fdf6f7` | faixa editorial de página (abertura, proteção, rodapé, apoio do `FormCard`) |
 | `surface-muted` | `bg-surface-muted` | `#efefef` | bloco de apoio dentro do conteúdo, hover, estado inativo — não faixa grande |
 | `line` | `border-line` | `rgba(0,0,0,.17)` | toda borda |
 | `selected` | `bg-selected` | `rgba(232,44,79,.13)` | estado selecionado, badge da marca |
@@ -41,6 +40,8 @@ calculado, cor de meta tag). Em JSX use sempre a classe, nunca `theme.color.*`.
 | `warning` | `text-warning` `bg-warning/10` | `#b7791f` | escassez real, atenção |
 | `on-brand` | `text-on-brand` | `#ffffff` | texto/ícone **sobre fundo de cor cheia** |
 | `overlay` | `bg-overlay` | `rgba(0,0,0,.325)` | fundo escurecido atrás de diálogo |
+| `on-ink-muted` | `text-on-ink-muted` | `rgba(255,255,255,.72)` | texto secundário **sobre fundo `ink`** (rodapé) |
+| `line-inverse` | `border-line-inverse` | `rgba(255,255,255,.15)` | linha divisória sobre fundo `ink` |
 
 **Nunca** use a paleta genérica do Tailwind (`bg-gray-100`, `text-pink-600`,
 `border-red-300`). Ela foge da marca e produz três cinzas diferentes na mesma tela.
@@ -62,6 +63,7 @@ então o componente escreve só `text-<papel>` e a escala inteira muda no `@them
 | Papel | Classe | Tamanho / entrelinha | Peso |
 | ----- | ------ | -------------------- | ---- |
 | Hero / título de destaque | `text-display` | fluido, 30px → 40px / 1.1 | 800 (no token) |
+| Título de banner | `text-title-banner` | 24→36px fluido / 1.1 | 800 (no token) — só o nome do evento no carrossel |
 | Título de página | `text-title-page` | 24px / 32px | 700 (no token) |
 | Título de seção | `text-title-section` | 20px / 28px | 700 (no token) |
 | Título de card | `text-title-card` | 16px / 24px | 700 (no token) |
@@ -250,14 +252,19 @@ Link de texto. Para ação com cara de botão, `ButtonLink`.
 ```tsx
 Não tem conta? <TextLink href={ROUTES.register}>Criar conta</TextLink>
 <TextLink href={item.path} tone="muted">{item.name}</TextLink>
+Não tem conta? <TextLink onClick={() => onViewChange('register')}>Criar conta</TextLink>
 ```
+
+Com `onClick` e sem `href` vira `<button>`: ação com cara de link que não navega, como
+trocar o conteúdo de um modal.
 
 | Prop | Tipo | Padrão |
 | ---- | ---- | ------ |
 | `tone` | `brand \| muted` | `brand` |
 
 `brand` é o link no meio de uma frase (`text-brand-700`). `muted` herda a cor do texto
-ao redor e só ganha a marca no hover — trilha de navegação, rodapé.
+ao redor e só ganha a marca no hover — trilha de navegação. `inverse` é o link sobre
+fundo `ink` (rodapé): peso normal, `on-ink-muted`, branco e sublinhado no hover.
 
 ### `Button` / `ButtonLink`
 
@@ -272,14 +279,15 @@ ao redor e só ganha a marca no hover — trilha de navegação, rodapé.
 | Prop | Valores | Padrão |
 | ---- | ------- | ------ |
 | `variant` | `primary \| secondary \| neutral \| ghost \| danger \| success` (`secondary` em `brand-700`, por contraste) | `primary` |
-| `size` | `sm` (36px) `md` (44px) `lg` (48px) `adaptive` (44px no toque, 36px a partir de `lg`) | `md` |
+| `size` | `sm` (36px) `md` (44px) `lg` (48px) `adaptive` (44px no toque, 36px a partir de `lg` — o header e a busca) | `md` |
 | `fullWidth` | `boolean` | — |
 | `pill` | `boolean` — `rounded-full` em vez de `rounded-brand` | — |
 
 **`md` é o padrão porque 44px é o alvo mínimo de toque.** `sm` fica abaixo disso de
 propósito e só pode aparecer em contexto denso de desktop, ao lado de outro conteúdo
-clicável — nunca como ação principal de uma tela no celular. `adaptive` é para barra
-densa (o header): cumpre os 44px no toque e não estufa a barra no desktop.
+clicável — nunca como ação principal de uma tela no celular. `adaptive` é o do header:
+44px no toque e 36px no desktop, na altura do campo de busca; `px-4` no celular para logo e
+botões caberem numa linha de 375px.
 
 `ButtonLink` tem o mesmo visual e navega: use para ir a outra rota, em vez de
 `onClick={() => router.push()}` (que quebra abrir em nova aba e não é lido como link).
@@ -293,13 +301,15 @@ de composição das páginas** — o layout raiz não tem `Container`, e o ritmo
 alternância de faixas, não de cartões sobre fundo cinza.
 
 ```tsx
-<Section tone="tint" spacing="lg" as="div">…abertura…</Section>
+<Section spacing="lg" as="div">…abertura…</Section>
+<Section labelledBy="vitrine-titulo" divided>…vitrine…</Section>
 <Section labelledBy="vitrine-titulo" className="grid gap-8 lg:grid-cols-3">…</Section>
 ```
 
 | Prop | Tipo | Padrão |
 | ---- | ---- | ------ |
-| `tone` | `default \| tint \| muted \| inverse` (`tint` é a faixa editorial; `inverse` é escura, texto com `tone="onBrand"`) | `default` |
+| `tone` | `default \| muted \| inverse` (`inverse` é escura, texto com `tone="onBrand"`) | `default` |
+| `divided` | `boolean` — linha `line` (cinza claro) no topo; é o que separa uma faixa da outra | — |
 | `spacing` | `sm \| md \| lg` | `md` |
 | `as` | `section \| div \| aside` | `section` |
 | `labelledBy` | id do título que nomeia a região | — |
@@ -316,11 +326,29 @@ Faixa de slides com rolagem horizontal nativa e encaixe (`scroll-snap`). Recebe 
 </Carousel>
 ```
 
-- **Sem troca automática**: slide que anda sozinho tira o controle de quem lê (WCAG 2.2.2).
-- Setas (`Anterior`/`Próximo`) só a partir do tablet; no celular, arrastar. Desabilitam nas pontas.
+- **Troca automática** a cada 6s, girando do último para o primeiro. Para com o mouse em cima, com foco dentro e por 6s depois de um toque; não existe com `prefers-reduced-motion`. Sem botão de pausa, por decisão do produto.
+- Sem setas nem barras laterais: navega-se pelas bolinhas, arrastando ou pelo trackpad.
+- Bolinhas abaixo do trilho: a atual vira um traço `brand-500`; cada uma é um botão "Ir para o slide N" com `aria-current`.
 - O slide seguinte aparece cortado na borda — é o sinal de que há mais.
 - Slides chegam do servidor como `children`: o HTML tem todo o conteúdo, sem JS.
 - Barra de rolagem escondida pela utilidade `scrollbar-none` (`globals.css`).
+
+### `ScrollRow`
+
+Fileira de vários itens que rola para o lado, com encaixe. Mesma assinatura do `Carousel`
+(`heading` + `labelledBy`, um filho por item), mas é outra coisa: vários itens à vista e
+nada troca sozinho. Uso hoje: "Explore por categoria" na home.
+
+```tsx
+<ScrollRow labelledBy="categorias-titulo" heading={<Heading as="h2" id="categorias-titulo">…</Heading>}>
+  {categorias.map((c) => <CategoriaCard key={c.slug} categoria={c} href={…} />)}
+</ScrollRow>
+```
+
+- **Setas só no `md:`**, à direita do título ("Ver anteriores" / "Ver próximos", botões `neutral` redondos). Mouse sem trackpad não rola para o lado; no celular o dedo rola e o item cortado na borda avisa que tem mais.
+- A seta que não leva a lugar nenhum fica desabilitada. Cada clique avança 80% da largura visível, suave — ou seco, com `prefers-reduced-motion`.
+- Largura do item fixa no primitivo: 160px no celular, 224px no `md:`, 256px no `lg:`.
+- No celular a fileira encosta nas bordas da tela (`-mx-4`).
 
 ### `Card`
 
@@ -343,7 +371,7 @@ formulário ficam abertos, sem cartão.
 
 | Prop | Valores | Padrão |
 | ---- | ------- | ------ |
-| `tone` | `brand \| neutral \| success \| danger \| warning` | `brand` |
+| `tone` | `brand \| neutral \| success \| danger \| warning \| inverse` (`inverse`: vidro claro sobre fundo escuro, para dado secundário como categoria) | `brand` |
 | `overlay` | `boolean` — fundo sólido para uso **sobre imagem** | — |
 
 Use `overlay` em vez de sobrescrever o fundo por `className`: com duas classes de
@@ -380,6 +408,20 @@ então **acessibilidade não depende de ninguém lembrar**.
 <PasswordTextfield label="Senha" name="password" autoComplete="current-password" … />
 ```
 
+### `Autocompletefield`
+
+Campo de texto com sugestões, no padrão combobox da WAI-ARIA: setas percorrem, Enter
+escolhe (sem enviar o formulário), Esc fecha, o foco fica no campo. **Continua aceitando
+texto livre** — a lista ajuda a escrever certo, não trava quem não achou a opção. Quem usa
+filtra e passa `options` (`{ key, label, detail? }`); o campo só mostra e navega.
+
+```tsx
+<Autocompletefield label="Fruta" value={value} onValueChange={setValue}
+  options={sugestoes} onOptionSelect={(option) => setValue(option.label)} />
+```
+
+Não use para lista curta e fechada: aí é `Selectfield`.
+
 Todo campo do `Field` liga `hint`/`error` ao input por `aria-describedby`, e tem 44px
 de altura mínima. Formulário com validação própria usa `noValidate` e passa a mensagem
 em `error` — nada de balão nativo do navegador.
@@ -413,12 +455,24 @@ das opções amarra o `value` e o `onChange`.
 />
 ```
 
+### `Modal`
+
+```tsx
+<Modal open={open} onClose={close} title="Entrar">…</Modal>
+```
+
+Sobre o `<dialog>` nativo: `showModal()` prende o foco, deixa o resto inerte e fecha no
+Esc. Fecha também no clique fora e no botão "Fechar"; trava a rolagem da página; leva o
+foco ao primeiro campo. Fundo `bg-overlay` + `backdrop-blur-overlay`, caixa
+`shadow-overlay`, `max-w-md`.
+
 ### `FormCard`
 
-Tela de formulário único — entrar, criar conta. O `title` vira o `<h1>`. O formulário
+Tela de formulário único — hoje só as rotas de reserva `/login` e `/cadastro` (o caminho
+normal é o modal, ver `AuthModal`). O `title` vira o `<h1>`. O formulário
 fica aberto sobre o branco (o nome é herança do desenho com cartão).
 
-`aside` é o apoio, numa faixa `surface-tint`: coluna à direita no desktop, faixa abaixo
+`aside` é o apoio, separado do formulário por uma linha `line`: coluna à direita no desktop, faixa abaixo
 no tablet, escondido no celular. `notice` é a versão de uma linha, só no celular, logo
 abaixo do subtítulo — o formulário nunca desce para baixo da dobra.
 
@@ -466,6 +520,9 @@ if (checking) return <PageLoader />;
 Ordem fixa: original riscado em cima, atual grande embaixo, `% OFF` ao lado. É a convenção
 que o comprador brasileiro já lê. Quando a API devolver `serviceFee`, a taxa entra **dentro
 deste componente** — nunca só no checkout.
+
+`tone="inverse"` é para fundo escuro (banner do carrossel): texto branco e selo de desconto
+sólido em `success`, porque o verde a 10% some sobre foto. `SellerLine` tem o mesmo `tone`.
 → [`docs/negocio/transparencia-de-preco.md`](docs/negocio/transparencia-de-preco.md)
 
 ### `Icon`
@@ -478,7 +535,7 @@ bytes em vez de um pacote no JS compartilhado.
 <Icon name="map-pin" size="sm" className="text-brand-500" />
 ```
 
-Nomes: `search`, `map-pin`, `chevron-down`, `user`, `check`, `eye`, `eye-off`, `lock`,
+Nomes: `search`, `map-pin`, `locate`, `instagram`, `facebook`, `linkedin`, `tiktok`, `chevron-down`, `chevron-right`, `chevron-left`, `calendar`, `user`, `check`, `eye`, `eye-off`, `lock`,
 `shield-check`, `banknote`. Ícone novo entra no mapa
 `PATHS` do componente, no mesmo quadro de 24×24 e traço 2. É sempre decorativo
 (`aria-hidden`); botão só de ícone leva `aria-label` no botão:
@@ -511,6 +568,7 @@ fora e com Esc (o Esc devolve o foco ao botão).
 | ---- | ---- | ------ |
 | `align` | `start \| end` | `start` |
 | `width` | `sm \| md` | `md` |
+| `tone` | `neutral \| brand` — `brand` quando o gatilho é o próprio filtro (cidade no header) | `neutral` |
 | `triggerLabel` | nome acessível, quando o conteúdo visível não basta | — |
 
 É um *disclosure* (`aria-expanded`), não `role="menu"`: Tab percorre o painel
@@ -522,22 +580,36 @@ normalmente. `PopoverItem` com `href` navega; sem, é botão. `selected` marca o
 `Breadcrumb` recebe `items: { name, path? }[]` — o último item, sem `path`, é a página
 atual. Pareie sempre com `breadcrumbJsonLd`.
 
-`Logo` é o único jeito de exibir a marca. Nunca `<img>` direto.
+`Logo` é o único jeito de exibir a marca. Nunca `<img>` direto. `tone="inverse"` a deixa
+branca para fundo escuro (rodapé) — o arquivo é um só, clareado por filtro.
 
 ---
 
-## 4. Componentes de domínio (`@/components/listing`)
+## 4. Componentes de domínio
+
+### Autenticação (`@/components/auth`)
+
+| Componente | Quando usar |
+| ---------- | ----------- |
+| `AuthModalProvider` + `useAuthModal()` | no layout raiz; `openAuthModal('login' \| 'register', { redirectTo? })` abre o modal de qualquer lugar |
+| `AuthModal` | entrar/criar conta num `Modal`; trocar entre os dois troca o conteúdo do mesmo modal; e-mail já cadastrado vira login com o e-mail preenchido |
+| `LoginForm` / `RegisterForm` | o formulário em si, com `onSuccess` e `onSwitchTo…`; o mesmo no modal e nas rotas de reserva |
+
+### Anúncio (`@/components/listing`)
 
 | Componente | Papel |
 | ---------- | ----- |
-| `ListingCard` | anúncio em grade (home, busca); com `eventOfferCount`, avisa "Mais N ofertas deste evento" |
-| `FeaturedEventCard` | slide do carrossel de destaques: evento grande, "A partir de" com o menor preço, quem vende esse preço, "Ver as N ofertas" |
+| `ListingCard` | anúncio em grade (home, busca). Ordem: data · cidade, evento, tipo, **vendedor**, preço; com `eventOfferCount`, avisa "Mais N anúncios deste evento" |
+| `FeaturedEventCard` | banner do carrossel de destaques: foto (ou cartaz) de ponta a ponta, texto na base sobre película de `ink`, "A partir de" com o menor preço, quem vende esse preço, botão "Ver as N ofertas" cuja área de clique cobre o banner |
 | `ListingRow` | anúncio em linha (página do evento, meus anúncios); aceita `actions` |
 | `SellerLine` | **quem está vendendo** — linha própria, copy única |
 | `QuantityHint` | estoque restante, com ênfase só quando é o último |
 | `BuyButton` | ilha client que sabe se o anúncio é do próprio usuário |
-| `ListingSearchField` | busca do header; leva a `/?q=`, mantendo a cidade |
-| `CityPicker` | seletor de cidade do header; lista só cidades com anúncio ativo, buscadas ao abrir |
+| `ListingSearchField` | busca do header; leva a `/?q=`, mantendo a cidade. O botão é `ghost`: o primário do header é "Quero vender" |
+| `CityPicker` | cidade da vitrine no header, no estilo da Sympla (pino e nome na cor da marca). Lista só cidades com anúncio ativo, buscadas ao abrir; "Usar minha localização" no topo; na primeira visita à home tenta a localização sozinho |
+| `CategoriaCard` | entrada por tipo de evento na home ("Explore por categoria"), como as coleções da Sympla: cartão vertical (4:5) com foto, degradê escuro, nome, frase e seta; o cartão inteiro é o link. Vai dentro de um `ScrollRow`. Com mouse, a frase aparece ao passar por cima (ou pelo Tab), a foto aproxima e a seta anda; no toque a frase fica sempre à vista. Foto e frase em `helpers/apresentacao.ts`; categoria sem as duas sai em `bg-brand-700` |
+| `LocalEData` | onde e quando de um evento, cada um com o seu ícone (pino e calendário), como na Sympla: "Teatro Guaíra · Curitiba" e "Sáb, 30 jan 2027 · 20h" (`dataDoEvento`). Em todo lugar que mostra um evento: cards, banner, linha de anúncio, página do evento. `tone="inverse"` sobre foto ou faixa escura. Sem UF: o evento não guarda |
+| `CidadeField` | cidade de um formulário (`/anunciar`): sugere os municípios do IBGE com a UF e, ao sair do campo, troca "sao paulo" por "São Paulo"; texto fora da lista mostra "Escolha uma cidade da lista." A lista só é pedida no foco |
 
 `SellerLine` e `QuantityHint` existem porque a mesma informação aparecia duplicada — e
 divergente — em `ListingCard` e `ListingRow`. Toda tela nova que mostrar um anúncio usa
@@ -658,9 +730,10 @@ sendo trabalho de gente — nenhum script julga hierarquia visual.
 - [ ] Ação assíncrona desabilita o gatilho e troca o rótulo ("Publicando...")
 
 **Acessibilidade**
-- [ ] Todo input via `<Textfield>`/`<Selectfield>`/`<Textareafield>`
+- [ ] Todo input via `<Textfield>`/`<Selectfield>`/`<Textareafield>`/`<Autocompletefield>`
 - [ ] Um `<h1>` por página, sem pular nível; tag escolhida pela semântica
 - [ ] Tab alcança tudo, foco visível, contraste ≥ 4.5:1
+- [ ] Campo focado ganha borda `ink`, não vermelha: vermelho em campo se lê como erro
 - [ ] Botão só com ícone tem `aria-label`; cor nunca carrega informação sozinha
 
 **Responsivo**

@@ -2,6 +2,8 @@ import { cn } from '@/common/utils';
 
 interface SellerLineProps {
   name: string;
+  /** `inverse` sobre fundo escuro (banner do carrossel). */
+  tone?: 'default' | 'inverse';
   className?: string;
 }
 
@@ -18,11 +20,12 @@ interface SellerLineProps {
  * TODO: quando a API devolver `sellerRating` / `sellerSalesCount`, o sinal de
  * confiança entra aqui, ao lado do nome. Nome sozinho não é sinal.
  */
-export function SellerLine({ name, className }: SellerLineProps) {
+export function SellerLine({ name, tone = 'default', className }: SellerLineProps) {
+  const inverse = tone === 'inverse';
   return (
     <p className={cn('text-sm', className)}>
-      <span className="text-muted">Vendido por </span>
-      <span className="font-semibold text-ink">{name}</span>
+      <span className={inverse ? 'text-on-brand/90' : 'text-muted'}>Vendido por </span>
+      <span className={cn('font-semibold', inverse ? 'text-on-brand' : 'text-ink')}>{name}</span>
     </p>
   );
 }

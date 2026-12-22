@@ -1,9 +1,6 @@
-export type PosterTone = 'wine' | 'ink' | 'plum';
+import { normalizeForSearch as normalize } from '@/common/utils';
 
-/** Minúsculas e sem acento, para "Comédia" e "comedia" caírem no mesmo tom. */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-}
+export type PosterTone = 'wine' | 'ink' | 'plum';
 
 // A categoria é texto livre de quem cadastra o evento: casa por palavra, não por igualdade.
 // A primeira que casar vence — palco vem antes de música, para "Teatro musical" ser teatro.

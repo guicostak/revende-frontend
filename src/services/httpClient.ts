@@ -151,6 +151,24 @@ export const httpClient = {
     request<T>(path, { ...options, method: 'DELETE' }),
 };
 
+/**
+ * GET de JSON fora da API Revende: fonte pública (IBGE) ou rota do próprio Next. Sem
+ * token e sem renovação de sessão — nada disso faz sentido fora do backend.
+ */
+export async function fetchJson<T>(url: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<T> {
+  const { method = 'GET', body } = init;
+  const res = await fetch(url, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    cache: 'no-store',
+  });
+  return parse<T>(res);
+}
+
 /** Mensagem amigável a partir de um erro desconhecido vindo de um catch. */
 export function toErrorMessage(error: unknown, fallback = 'Algo deu errado'): string {
   if (error instanceof Error && error.message) return error.message;

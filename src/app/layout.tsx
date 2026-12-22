@@ -5,6 +5,7 @@ import { jsonLdGraph, organizationJsonLd, websiteJsonLd } from '@/common/utils';
 import { Footer, Navbar } from '@/components/layout';
 import { JsonLd } from '@/components/seo';
 import { SITE } from '@/config';
+import { AuthModalProvider } from '@/components/auth';
 import { AuthProvider } from '@/context/AuthContext';
 
 // Só os pesos usados (títulos 700, display e preço 800). `next/font` hospeda o arquivo
@@ -52,11 +53,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-screen flex-col bg-surface">
         <JsonLd data={jsonLdGraph(organizationJsonLd(), websiteJsonLd())} />
         <AuthProvider>
-          <Navbar />
-          {/* Sem Container aqui: cada página monta as próprias faixas com `<Section>`,
+          <AuthModalProvider>
+            <Navbar />
+            {/* Sem Container aqui: cada página monta as próprias faixas com `<Section>`,
               que vão de ponta a ponta. Ver docs/design/direcao-visual.md. */}
-          <main className="flex-1">{children}</main>
-          <Footer />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </AuthModalProvider>
         </AuthProvider>
       </body>
     </html>

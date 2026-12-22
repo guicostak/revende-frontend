@@ -1,11 +1,12 @@
 import { cn } from '@/common/utils';
 
 export type HeadingTag = 'h1' | 'h2' | 'h3' | 'h4';
-export type HeadingSize = 'display' | 'page' | 'section' | 'card';
+export type HeadingSize = 'display' | 'banner' | 'page' | 'section' | 'card';
 export type HeadingTone = 'default' | 'onBrand';
 
 const SIZE_CLASSES: Record<HeadingSize, string> = {
   display: 'text-display',
+  banner: 'text-title-banner',
   page: 'text-title-page',
   section: 'text-title-section',
   card: 'text-title-card',

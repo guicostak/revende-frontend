@@ -1,25 +1,19 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { ROUTES } from '@/common/constants';
 import { useAuth } from '@/context/AuthContext';
 import { useForm } from '@/hooks';
 import { authService } from '@/services';
-import {
-  loginErrorMessage,
-  validateLogin,
-  type LoginFieldErrors,
-  type LoginValues,
-} from '../helpers/loginValidation';
+import { loginErrorMessage, validateLogin, type LoginFieldErrors, type LoginValues } from '../helpers/loginValidation';
 
-const INITIAL_VALUES: LoginValues = { email: '', password: '' };
-
-/** Regras e submit do formulário de login. */
-export function useLoginHook() {
-  const router = useRouter();
+/**
+ * Regras e submit do formulário de login. O que acontece depois de entrar (fechar o
+ * modal, ir para outra página) é de quem usa o formulário: vem em `onSuccess`.
+ * `initialEmail` chega quando o cadastro descobriu que o e-mail já tem conta.
+ */
+export function useLoginFormHook(onSuccess: () => void, initialEmail = '') {
   const { setSession } = useAuth();
-  const { values, handleChange: setFieldValue } = useForm(INITIAL_VALUES);
+  const { values, handleChange: setFieldValue } = useForm<LoginValues>({ email: initialEmail, password: '' });
 
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [error, setError] = useState<string | null>(null);
@@ -48,14 +42,14 @@ export function useLoginHook() {
       setSubmitting(true);
       try {
         setSession(await authService.login({ email: values.email.trim(), password: values.password }));
-        router.push(ROUTES.home);
+        onSuccess();
       } catch (err) {
         setError(loginErrorMessage(err));
       } finally {
         setSubmitting(false);
       }
     },
-    [values, setSession, router],
+    [values, setSession, onSuccess],
   );
 
   return { values, handleChange, handleSubmit, fieldErrors, error, submitting };

@@ -41,7 +41,7 @@ export function FormCard({ title, description, footer, aside, notice, children }
       </div>
 
       {aside && (
-        <aside className="hidden bg-surface-tint px-4 py-12 md:block md:py-16 lg:col-span-5 lg:flex lg:items-center">
+        <aside className="hidden border-line px-4 py-12 md:block md:border-t md:py-16 lg:col-span-5 lg:flex lg:items-center lg:border-l lg:border-t-0">
           <div className="mx-auto w-full max-w-md">{aside}</div>
         </aside>
       )}

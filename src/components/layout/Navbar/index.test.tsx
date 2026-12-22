@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/common/constants';
 
@@ -6,12 +6,17 @@ const navbarState = vi.hoisted(() => ({
   user: null as { name: string } | null,
   isAuthenticated: false,
 }));
+const openAuthModal = vi.hoisted(() => vi.fn());
 
 vi.mock('./hooks/useNavbarHook', () => ({
   useNavbarHook: () => ({ ...navbarState, handleLogout: vi.fn() }),
 }));
 
-// Busca e cidade leem a URL; aqui só importa o destino de "Quero vender".
+vi.mock('@/components/auth', () => ({
+  useAuthModal: () => ({ openAuthModal }),
+}));
+
+// A busca e a cidade leem a URL; aqui só importam "Entrar" e "Quero vender".
 vi.mock('@/components/listing', () => ({
   ListingSearchField: () => null,
   CityPicker: () => null,
@@ -19,26 +24,30 @@ vi.mock('@/components/listing', () => ({
 
 const { Navbar } = await import('./index');
 
-// Sem CSS no jsdom os dois rótulos (curto e longo) entram no nome acessível.
-function sellLink() {
-  return screen.getByRole('link', { name: /quero vender/i });
-}
-
-describe('Navbar — "Quero vender"', () => {
+describe('Navbar — entrar e vender', () => {
   beforeEach(() => {
     navbarState.user = null;
     navbarState.isAuthenticated = false;
+    openAuthModal.mockClear();
   });
 
-  it('sem sessão leva ao cadastro, não ao login', () => {
+  it('"Entrar" abre o modal de login, sem sair da página', () => {
     render(<Navbar />);
-    expect(sellLink()).toHaveAttribute('href', ROUTES.register);
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(openAuthModal).toHaveBeenCalledWith('login');
   });
 
-  it('com sessão leva direto a anunciar', () => {
+  it('sem sessão, "Quero vender" abre o cadastro e depois segue para anunciar', () => {
+    render(<Navbar />);
+    fireEvent.click(screen.getByRole('button', { name: /quero vender/i }));
+    expect(openAuthModal).toHaveBeenCalledWith('register', { redirectTo: ROUTES.createListing });
+  });
+
+  it('com sessão, "Quero vender" leva direto a anunciar', () => {
     navbarState.user = { name: 'Maria Souza' };
     navbarState.isAuthenticated = true;
     render(<Navbar />);
-    expect(sellLink()).toHaveAttribute('href', ROUTES.createListing);
+    expect(screen.getByRole('link', { name: /quero vender/i })).toHaveAttribute('href', ROUTES.createListing);
+    expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument();
   });
 });

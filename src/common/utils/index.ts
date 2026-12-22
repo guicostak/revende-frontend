@@ -3,4 +3,7 @@ export * from './format';
 export * from './jsonLd';
 export * from './seo';
 export * from './storage';
+export * from './text';
+export * from './cidades';
+export * from './geo';
 export * from './validation';

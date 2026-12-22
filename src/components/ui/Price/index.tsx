@@ -2,6 +2,14 @@ import { discountPercent, formatBRL } from '@/common/utils';
 import { cn } from '@/common/utils';
 
 type PriceSize = 'md' | 'lg';
+type PriceTone = 'default' | 'inverse';
+
+// `inverse` é para fundo escuro (banner sobre foto). O selo de desconto vira sólido: o verde
+// a 10% some sobre foto, e o branco sobre `success` passa de 4.5:1.
+const TONE_CLASSES: Record<PriceTone, { original: string; current: string; discount: string }> = {
+  default: { original: 'text-muted', current: 'text-ink', discount: 'bg-success/10 text-success' },
+  inverse: { original: 'text-on-brand/75', current: 'text-on-brand', discount: 'bg-success text-on-brand' },
+};
 
 const CURRENT_CLASSES: Record<PriceSize, string> = {
   md: 'text-xl',
@@ -12,6 +20,7 @@ interface PriceProps {
   price: number;
   originalPrice: number;
   size?: PriceSize;
+  tone?: PriceTone;
   className?: string;
 }
 
@@ -25,21 +34,22 @@ interface PriceProps {
  * Quando existir taxa de serviço, ela entra logo abaixo do preço atual, nunca só
  * no checkout.
  */
-export function Price({ price, originalPrice, size = 'md', className }: PriceProps) {
+export function Price({ price, originalPrice, size = 'md', tone = 'default', className }: PriceProps) {
   const discount = discountPercent(originalPrice, price);
+  const colors = TONE_CLASSES[tone];
 
   return (
     <div className={cn('flex flex-col', className)}>
       {discount > 0 && (
-        <span className="text-xs text-muted line-through">{formatBRL(originalPrice)}</span>
+        <span className={cn('text-xs line-through', colors.original)}>{formatBRL(originalPrice)}</span>
       )}
 
       <span className="flex items-center gap-2">
-        <span className={cn('font-heading font-extrabold leading-none text-ink', CURRENT_CLASSES[size])}>
+        <span className={cn('font-heading font-extrabold leading-none', colors.current, CURRENT_CLASSES[size])}>
           {formatBRL(price)}
         </span>
         {discount > 0 && (
-          <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-bold text-success">
+          <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold', colors.discount)}>
             {discount}% OFF
           </span>
         )}

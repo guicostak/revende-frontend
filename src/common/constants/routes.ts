@@ -2,11 +2,14 @@
 export const SEARCH_PARAMS = {
   query: 'q',
   city: 'cidade',
+  categoria: 'categoria',
 } as const;
 
 export interface SearchFilters {
   query?: string;
   city?: string;
+  /** Slug da categoria (`shows`, `stand-up`). */
+  categoria?: string;
 }
 
 /** Rotas da aplicação. Use sempre estas constantes em vez de strings soltas. */
@@ -17,10 +20,20 @@ export const ROUTES = {
   createListing: '/anunciar',
   myListings: '/meus-anuncios',
   event: (id: number | string) => `/evento/${id}`,
+  /** Ainda sem página: o rodapé já aponta para elas (pendência no CLAUDE.md). */
+  ajuda: '/ajuda',
+  comoFunciona: '/como-funciona',
+  sobre: '/sobre',
+  trabalheConosco: '/trabalhe-conosco',
+  termosDeUso: '/termos-de-uso',
+  politicaDeCompra: '/politica-de-compra-e-revenda',
+  politicaDeCookies: '/politica-de-cookies',
+  politicaDePrivacidade: '/politica-de-privacidade',
   /** Vitrine filtrada. Filtro vazio some da URL, para não existirem duas URLs do mesmo resultado. */
-  search: ({ query, city }: SearchFilters) => {
+  search: ({ query, city, categoria }: SearchFilters) => {
     const params = new URLSearchParams();
     if (query?.trim()) params.set(SEARCH_PARAMS.query, query.trim());
+    if (categoria?.trim()) params.set(SEARCH_PARAMS.categoria, categoria.trim());
     if (city?.trim()) params.set(SEARCH_PARAMS.city, city.trim());
     const qs = params.toString();
     return qs ? `/?${qs}` : '/';

@@ -1,6 +1,7 @@
 'use client';
 
 import { TICKET_TYPE_LABELS } from '@/common/constants';
+import { CidadeField } from '@/components/listing';
 import {
   Alert,
   Button,
@@ -21,12 +22,16 @@ export default function AnunciarPage() {
   const {
     checking,
     events,
+    categorias,
+    carregandoCategorias,
+    erroCategorias,
     mode,
     setMode,
     ticketType,
     setTicketType,
     listingForm,
     eventForm,
+    setCidadeDoEvento,
     error,
     submitting,
     handleSubmit,
@@ -95,20 +100,23 @@ export default function AnunciarPage() {
                 onChange={eventForm.handleChange}
                 required
               />
-              <Textfield
-                label="Cidade"
-                name="city"
-                value={eventForm.values.city}
-                onChange={eventForm.handleChange}
-                required
-              />
-              <Textfield
+              <CidadeField value={eventForm.values.city} onChange={setCidadeDoEvento} required />
+              <Selectfield
                 label="Categoria"
-                name="category"
-                placeholder="Show, Festival, Teatro..."
-                value={eventForm.values.category}
+                name="categoria"
+                value={eventForm.values.categoria}
                 onChange={eventForm.handleChange}
-              />
+                hint={erroCategorias ? 'Não foi possível carregar as categorias. Recarregue a página.' : undefined}
+                disabled={carregandoCategorias || erroCategorias}
+                required
+              >
+                <option value="">{carregandoCategorias ? 'Carregando...' : '— escolha —'}</option>
+                {categorias.map((categoria) => (
+                  <option key={categoria.slug} value={categoria.slug}>
+                    {categoria.nome}
+                  </option>
+                ))}
+              </Selectfield>
               <Textfield
                 label="URL da imagem"
                 name="imageUrl"

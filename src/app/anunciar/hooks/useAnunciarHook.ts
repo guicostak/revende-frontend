@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/common/constants';
 import { toIsoDate } from '@/common/utils';
 import { useAsync, useForm, useRequireAuth } from '@/hooks';
-import { eventService, listingService, toErrorMessage } from '@/services';
+import { CIDADE_FORA_DA_LISTA } from '@/components/listing';
+import { categoriaService, eventService, listingService, localidadeService, toErrorMessage } from '@/services';
 import type { TicketType } from '@/types';
+import { cidadeParaEnvio } from '../helpers/cidadeParaEnvio';
 
 export type EventMode = 'existing' | 'new';
 
@@ -29,7 +31,7 @@ const INITIAL_EVENT = {
   date: '',
   venue: '',
   city: '',
-  category: '',
+  categoria: '',
   imageUrl: '',
   description: '',
 };
@@ -50,10 +52,19 @@ export function useAnunciarHook() {
   );
   const { data: events } = useAsync(fetchEvents, { initialData: [] });
 
+  const fetchCategorias = useCallback(() => categoriaService.listar(), []);
+  const {
+    data: categorias,
+    loading: carregandoCategorias,
+    error: erroCategorias,
+  } = useAsync(fetchCategorias, { initialData: [] });
+
   const [mode, setMode] = useState<EventMode>('existing');
   const [ticketType, setTicketType] = useState<TicketType>('INTEIRA');
   const listingForm = useForm(INITIAL_LISTING);
   const eventForm = useForm(INITIAL_EVENT);
+  const { setField: setEventField } = eventForm;
+  const setCidadeDoEvento = useCallback((cidade: string) => setEventField('city', cidade), [setEventField]);
 
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -65,8 +76,14 @@ export function useAnunciarHook() {
       return id;
     }
 
+    // A cidade é texto no backend: a padronização com o IBGE acontece aqui, no envio.
+    const cidades = await localidadeService.cidades().catch(() => null);
+    const city = cidadeParaEnvio(cidades, eventForm.values.city);
+    if (!city) throw new Error(CIDADE_FORA_DA_LISTA);
+
     const created = await eventService.create({
       ...eventForm.values,
+      city,
       date: toIsoDate(eventForm.values.date),
     });
     return created.id;
@@ -102,12 +119,16 @@ export function useAnunciarHook() {
   return {
     checking,
     events: events ?? [],
+    categorias: categorias ?? [],
+    carregandoCategorias,
+    erroCategorias: erroCategorias !== null,
     mode,
     setMode,
     ticketType,
     setTicketType,
     listingForm,
     eventForm,
+    setCidadeDoEvento,
     error,
     submitting,
     handleSubmit,

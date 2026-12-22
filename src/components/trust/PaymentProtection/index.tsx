@@ -8,18 +8,18 @@ import { Eyebrow, Heading, Icon, type IconName } from '@/components/ui';
 const PROTECTION_POINTS: { icon: IconName; title: string; description: string }[] = [
   {
     icon: 'lock',
-    title: 'Pagamento retido até a entrega',
-    description: 'O valor pago fica retido até o ingresso ser entregue ao comprador.',
+    title: 'Você paga, o valor fica retido',
+    description: 'O dinheiro fica retido até o ingresso ser entregue a você.',
   },
   {
     icon: 'shield-check',
-    title: 'Dinheiro de volta se a entrega falhar',
-    description: 'Se o ingresso não for entregue, o comprador recebe o valor de volta.',
+    title: 'Ingresso não chegou? O dinheiro volta',
+    description: 'Se o ingresso não for entregue, você recebe o valor de volta.',
   },
   {
     icon: 'banknote',
-    title: 'Quem vende recebe com a entrega confirmada',
-    description: 'O valor é liberado para o vendedor depois que a entrega é confirmada.',
+    title: 'Quem vende recebe por último',
+    description: 'O valor só é liberado para quem vendeu depois que a entrega é confirmada.',
   },
 ];
 
@@ -41,9 +41,11 @@ interface PaymentProtectionProps {
 export function PaymentProtection({ variant = 'panel' }: PaymentProtectionProps) {
   if (variant === 'notice') {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <Icon name="shield-check" size="sm" className="text-brand-700" />
-        Pagamento retido até a entrega do ingresso.
+      // Selo curto, na cor da marca: o detalhe (valor retido até a entrega) fica no painel.
+      // `brand-600` e não `brand-500`: texto pequeno precisa de 4.5:1 sobre branco.
+      <p className="flex items-center gap-2 text-sm font-semibold text-brand-600">
+        <Icon name="shield-check" size="sm" />
+        Compre e revenda com segurança
       </p>
     );
   }
@@ -54,7 +56,7 @@ export function PaymentProtection({ variant = 'panel' }: PaymentProtectionProps)
     <div>
       <Eyebrow>Compra protegida</Eyebrow>
       <Heading as="h2" className="mt-1">
-        Como a Revende protege a compra
+        Compre de um desconhecido sem pagar direto a ele
       </Heading>
       <ul className={cn('mt-6 grid gap-6', band && 'md:grid-cols-3 md:gap-8')}>
         {PROTECTION_POINTS.map((point) => (

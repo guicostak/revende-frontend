@@ -34,6 +34,8 @@ export type ListingFilters = {
   eventId?: number;
   city?: string;
   q?: string;
+  /** Slug da categoria do evento (`GET /api/categorias`). */
+  categoria?: string;
   /** Só a oferta mais barata de cada evento — a grade da home. */
   onePerEvent?: boolean;
   page?: number;

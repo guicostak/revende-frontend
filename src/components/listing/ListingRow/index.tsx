@@ -3,11 +3,11 @@ import {
   LISTING_STATUS_TONES,
   TICKET_TYPE_LABELS,
 } from '@/common/constants';
-import { formatDateTime } from '@/common/utils';
 import { Badge, Card, Price } from '@/components/ui';
 import type { ListingDto } from '@/types';
 import { QuantityHint } from '../QuantityHint';
 import { SellerLine } from '../SellerLine';
+import { LocalEData } from '../LocalEData';
 
 interface ListingRowProps {
   listing: ListingDto;
@@ -23,7 +23,7 @@ export function ListingRow({ listing, showStatus, actions }: ListingRowProps) {
     <Card className="flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:p-6">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>{TICKET_TYPE_LABELS[listing.ticketType]}</Badge>
+          <Badge tone="neutral">{TICKET_TYPE_LABELS[listing.ticketType]}</Badge>
           {showStatus && (
             <Badge tone={LISTING_STATUS_TONES[listing.status]}>
               {LISTING_STATUS_LABELS[listing.status]}
@@ -34,9 +34,8 @@ export function ListingRow({ listing, showStatus, actions }: ListingRowProps) {
 
         <SellerLine name={listing.sellerName} className="mt-2" />
 
-        <p className="mt-1 text-sm text-muted">
-          {listing.event.name} · {formatDateTime(listing.event.date)} · {listing.event.city}
-        </p>
+        <p className="mt-1 text-sm font-semibold text-ink">{listing.event.name}</p>
+        <LocalEData date={listing.event.date} city={listing.event.city} className="mt-1" />
 
         {listing.description && (
           <p className="mt-1 text-sm text-ink/70">{listing.description}</p>

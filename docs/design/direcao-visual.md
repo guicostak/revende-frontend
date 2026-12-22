@@ -16,7 +16,7 @@ o site parecer painel administrativo. A proposta veio de uma consulta ao Gemini 
 ## Princípios
 
 1. **Faixa primeiro, cartão só no acionável.** O fundo da página é `surface` (branco). O
-   ritmo vem da alternância de faixas `<Section tone="default|tint">`, de ponta a ponta.
+   tudo branco, uma faixa separada da outra por uma linha cinza clara `line` (`<Section divided>`), de ponta a ponta.
    Borda e contorno ficam para o que se clica: o card de anúncio e a linha de anúncio.
    Formulário não fica em cartão; texto de apoio não fica em cartão.
 2. **Uma âncora visual por dobra.** Com foto do evento, ela domina. Sem foto — o caso
@@ -38,11 +38,11 @@ Corpo continua Arial. O `text-display` ganhou `letter-spacing: -0.02em`.
 
 | Tela | Composição |
 | ---- | ---------- |
-| Home | faixa `tint` de abertura (h1 display + carrossel "Eventos com mais ofertas") · vitrine em branco, **um card por evento** (grade 1/2/3) · faixa `tint` com `PaymentProtection variant="band"` |
+| Home | abertura em branco (h1 `display` com destaque em `brand-600` + selo "Compre e revenda com segurança" + carrossel "Ingressos à venda") · linha da marca · vitrine, **um card por evento** (grade 1/2/3) |
 | Card de anúncio | borda, sem sombra em repouso, sombra no hover; `EventPoster` 16:9 com selo de proximidade |
 | Evento | migalha · faixa `inverse` (escura) com o evento · lista de anúncios (2/3) + coluna de proteção fixa ao rolar (1/3) |
-| Entrar / criar conta | `FormCard`: formulário sobre branco; proteção numa faixa `tint` à direita (desktop), abaixo (tablet), uma linha no celular |
-| Rodapé | faixa `tint`, três colunas: marca · links · proteção |
+| Entrar / criar conta | `FormCard`: formulário sobre branco; proteção à direita separada por linha da marca (desktop), abaixo (tablet), uma linha no celular |
+| Rodapé | escuro (`bg-ink`), no desenho da Ticketmaster: três colunas de links · marca em branco com o aviso "não é a produtora dos eventos" · faixa final com redes sociais e direitos, CNPJ e endereço |
 | Header | 44px de controle no toque, 36px no desktop (`Button size="adaptive"`); "Quero vender" por extenso em todo tamanho |
 
 ## O que da proposta ficou de fora, e por quê
@@ -91,6 +91,87 @@ até 5 eventos (`featuredEvents()`, em `app/loaders/helpers/`):
 - **Sem troca automática**, sem biblioteca: rolagem nativa com `scroll-snap`.
 - Os eventos do carrossel continuam na grade abaixo. A grade é o catálogo; o carrossel é
   atalho. Quando o catálogo crescer, a repetição deixa de ser notada.
+
+### Banner do carrossel (proposta do Gemini, 2026-12-22)
+
+O slide deixou de ser um card esticado e virou banner: foto de ponta a ponta, texto na base
+sobre película de `ink` (30% → 90%, só quando há foto), um banner por vez com o seguinte
+espiando, contador "2 / 5". Sem foto, o cartaz da categoria com a data em marca d'água.
+`EventPoster variant="backdrop"` faz os dois fundos.
+
+| Proposta | Decisão |
+| -------- | ------- |
+| Botão primário em cada slide | entra. Só um slide fica à vista por vez, então a regra de um primário por tela vale na prática. O `::after` do botão cobre o banner: clicar em qualquer ponto leva ao evento, com um link só |
+| Nome do evento em 24/36px | entra como token `text-title-banner`, fluido. O `text-display` continua exclusivo do `h1` |
+| "Último ingresso" no banner | só quando o evento tem uma oferta e ela tem um ingresso. Com outras ofertas, seria o último *a esse preço*, e o selo leria como escassez do evento |
+| Tokens `banner-scrim`, `banner-ring`, `badge-off-solid` | não entram: saem de `ink`, `on-brand/10` e `success`, que já existem |
+| Alturas de 420/380px | viram `min-h-104`/`min-h-96` da escala. Mínima, não fixa: nome longo cresce em vez de vazar |
+| Contador com `aria-live` | visual só (`aria-hidden`): anunciar a cada rolagem é ruído, e cada slide já se apresenta como "2 de 5" |
+
+### Branco com linhas de separação (2026-12-22)
+
+O `surface-tint` saiu: o rosado claro não agradou. Agora o fundo é todo branco e as faixas
+se separam por uma linha fina — embaixo do header, entre as faixas (`<Section divided>`),
+em cima do rodapé e ao lado do apoio do `FormCard`. A cor da linha passou por alguns
+testes (abaixo); o vermelho fica para o que é ação, como o botão primário.
+
+O carrossel passou a trocar sozinho (pedido do produto), com as salvaguardas da
+WCAG 2.2.2: pausa ao passar o mouse, com foco ou toque recente, e nada de movimento com
+`prefers-reduced-motion`. O botão de pausa existiu e saiu a pedido do produto (2026-12-22):
+a 2.2.2 pede um controle explícito, então é uma concessão consciente, não um esquecimento. O contador "2 / 5" virou bolinhas clicáveis.
+
+Linha de separação: testamos `brand-500` (intensa demais), `brand-100` e tracejado
+`brand-200` (carregado demais). Ficou a contínua em `line`, o cinza claro das bordas — em
+teste com o produto. As setas do carrossel
+foram para as laterais, sobre a borda do slide (8px para fora) — mais para dentro
+cobriam o texto do banner; mais para fora vazavam da tela a 1024px.
+
+### Header, busca e rodapé (2026-12-22)
+
+- Logo com 132px no desktop (112px no celular, onde divide a linha com os botões).
+- Header mais alto (96px no desktop, `lg:min-h-24`). Com 55px e depois ~80px a barra
+  parecia espremida.
+- Busca, "Entrar" e "Quero vender" com 36px de altura no desktop (`Button size="adaptive"`),
+  todos na mesma linha de base; a busca com largura máxima (`max-w-md`, 448px). No celular, 44px
+  pelo toque.
+- Placeholder que digita exemplos — `Busque "show de rock"` —, no padrão da Enjoei.
+  20 exemplos, só tipos de evento — sem cidade (tem o seletor ao lado) e sem nome de
+  artista ou evento, que dependeria do catálogo; parado com
+  foco, com texto digitado e com `prefers-reduced-motion`.
+- Navegação do carrossel: só as bolinhas (e arrastar). Testamos setas em círculo branco
+  ("bolinha com seta" pesava sobre a foto) e depois barras escuras translúcidas nas
+  bordas do slide; as duas saíram a pedido do produto.
+- Rodapé sem links: entrar, criar conta e anunciar já estão no header. **Substituído no
+  mesmo dia**: o rodapé passou a seguir o da Ticketmaster (fundo escuro, três colunas de
+  links, redes sociais, dados da empresa), a pedido do produto, para ter cara de site
+  oficial. É a única faixa escura além da do evento; não é dark mode.
+- Header na ordem logo · busca · cidade. A cidade é um link de marca (pino e nome em
+  `brand-600`, sem fundo), como o "Todos os lugares" da Sympla.
+
+## Avaliação externa do Gemini (2026-12-22)
+
+Aplicado:
+
+- **Vendedor antes do preço** no `ListingCard` e no banner do carrossel — a regra 12 do
+  `CLAUDE.md` já pedia; o card estava com o vendedor por último.
+- **Foco de campo em `ink`**, não `brand-500`: borda vermelha num campo vazio parece erro.
+- **Botão da busca `ghost`**, e sem a lupa decorativa à esquerda: dois botões vermelhos
+  no header disputavam com "Quero vender".
+- **Tipo de ingresso ("Inteira") em `neutral`**: o vermelho fica para ação e para fato de
+  urgência ("Último ingresso").
+- **Película lateral no banner** (desktop): escurece o lado do texto, a foto deixa de
+  disputar com o preço.
+- **Faixa do evento mais baixa no celular**: foto em `aspect-2/1` e descrição limitada a
+  três linhas (o texto inteiro continua no HTML, para SEO).
+
+Recusado:
+
+- *Explicar a retenção do pagamento na home* — decisão do dono do produto: a home leva só
+  "Compre e revenda com segurança"; a explicação mora na página do evento e na futura "Sobre".
+- *"Sem taxa da plataforma no momento" sob o preço* — a taxa vai existir; seria escrever
+  uma promessa com prazo de validade. Sem dado, sem tela.
+- *Padronizar o card sem foto* — o pôster tipográfico é o substituto de quando o evento não
+  tem imagem, não uma arte promocional.
 
 ## Relacionados
 

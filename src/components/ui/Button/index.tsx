@@ -27,14 +27,15 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
  * desktop, ao lado de outro conteúdo clicável — nunca como a ação principal de
  * uma tela no celular. Ver `docs/design/acessibilidade.md`.
  *
- * `adaptive` é 44px no toque e 36px a partir de `lg`: para barra densa (o header),
- * onde 44px no desktop deixava os controles estufados.
+ * `adaptive` é o tamanho do header: 44px no toque, 36px a partir de `lg`, alinhado com o
+ * campo de busca. No celular é mais estreito (`px-4`), para logo, "Entrar" e "Quero
+ * vender" caberem numa linha de 375px.
  */
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: 'h-9 px-4 text-sm',
   md: 'h-11 px-6 text-sm',
   lg: 'h-12 px-8 text-base',
-  adaptive: 'h-11 px-4 text-sm lg:h-9',
+  adaptive: 'h-11 px-4 text-sm lg:h-9 lg:px-5',
 };
 
 /** Botão só de ícone: quadrado com o mesmo alvo de toque do tamanho correspondente. */

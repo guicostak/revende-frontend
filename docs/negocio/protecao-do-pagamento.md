@@ -9,9 +9,14 @@ tags: [negocio, regra, design]
 
 ## O que a tela promete
 
-1. O valor pago fica retido até o ingresso ser entregue ao comprador.
-2. Se o ingresso não for entregue, o comprador recebe o valor de volta.
-3. O valor é liberado para o vendedor depois que a entrega é confirmada.
+1. **Você paga, o valor fica retido** — o dinheiro fica retido até o ingresso ser entregue.
+2. **Ingresso não chegou? O dinheiro volta** — sem entrega, o comprador recebe o valor de volta.
+3. **Quem vende recebe por último** — o valor só é liberado depois da entrega confirmada.
+
+Na home, no rodapé e no login do celular aparece só o selo do `variant="notice"` — "Compre
+e revenda com segurança" —, que não promete nada além dos três pontos: a home é enxuta, e a
+explicação completa vai para a futura página "Sobre". Os títulos falam com o comprador ("você") e começam pelo medo dele
+— é a proteção como resposta, não como recurso.
 
 Vem do plano de negócio (pagamento retido no split do Asaas; vendedor recebe com a
 confirmação do comprador ou no fim de um prazo automático).

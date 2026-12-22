@@ -6,11 +6,18 @@ import { Icon } from '@/components/ui/Icon';
 import { usePopoverHook } from './hooks/usePopoverHook';
 
 export type PopoverAlign = 'start' | 'end';
+export type PopoverTone = 'neutral' | 'brand';
 export type PopoverWidth = 'sm' | 'md';
 
 const ALIGN_CLASSES: Record<PopoverAlign, string> = {
   start: 'left-0',
   end: 'right-0',
+};
+
+/** `brand`: gatilho que é o próprio filtro (cidade da vitrine), como link de marca. */
+const TONE_CLASSES: Record<PopoverTone, string> = {
+  neutral: 'text-ink',
+  brand: 'text-brand-600',
 };
 
 const WIDTH_CLASSES: Record<PopoverWidth, string> = {
@@ -26,6 +33,7 @@ interface PopoverProps {
   /** Lado do botão em que o painel se alinha. `end` para o que fica no canto direito. */
   align?: PopoverAlign;
   width?: PopoverWidth;
+  tone?: PopoverTone;
   /** Chamado ao abrir — para buscar o conteúdo só quando alguém pede. */
   onOpen?: () => void;
   /** Recebe `close` para fechar o painel depois de uma escolha. */
@@ -43,6 +51,7 @@ export function Popover({
   triggerLabel,
   align = 'start',
   width = 'md',
+  tone = 'neutral',
   onOpen,
   children,
 }: PopoverProps) {
@@ -58,8 +67,9 @@ export function Popover({
         aria-label={triggerLabel}
         onClick={toggle}
         className={cn(
-          // Mesma altura do `Button size="adaptive"`: o gatilho mora no header, ao lado dele.
-          'inline-flex min-h-11 items-center gap-2 rounded-brand px-3 lg:min-h-9 text-sm font-semibold text-ink transition-colors duration-fast hover:bg-surface-muted',
+          // Mesma altura do `Button` padrão (44px): o gatilho mora no header, ao lado dele.
+          'inline-flex min-h-11 items-center gap-2 rounded-brand px-3 text-sm font-semibold transition-colors duration-fast hover:bg-surface-muted',
+          TONE_CLASSES[tone],
           open && 'bg-surface-muted',
         )}
       >

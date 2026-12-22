@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  dataDoEvento,
   daysUntil,
   discountPercent,
   eventProximityLabel,
@@ -122,5 +123,16 @@ describe('toIsoDate', () => {
 describe('posterDate', () => {
   it('separa dia com dois dígitos e mês curto sem ponto', () => {
     expect(posterDate('2026-01-04T20:00:00-03:00')).toEqual({ day: '04', month: 'jan' });
+  });
+});
+
+describe('dataDoEvento', () => {
+  it('dia da semana, data curta e hora cheia, no horário de Brasília', () => {
+    // 00:00 UTC de domingo = 21h de sábado em Brasília.
+    expect(dataDoEvento('2027-05-02T00:00:00Z')).toBe('Sáb, 1 mai 2027 · 21h');
+  });
+
+  it('mostra os minutos quando não é hora cheia', () => {
+    expect(dataDoEvento('2027-02-06T22:30:00Z')).toBe('Sáb, 6 fev 2027 · 19h30');
   });
 });

@@ -4,12 +4,11 @@ import { ROUTES } from '@/common/constants';
 import {
   breadcrumbJsonLd,
   eventJsonLd,
-  formatDateTime,
   jsonLdGraph,
   seoDescription,
   seoTitle,
 } from '@/common/utils';
-import { BuyButton, EventPoster, ListingRow } from '@/components/listing';
+import { BuyButton, EventPoster, ListingRow, LocalEData } from '@/components/listing';
 import { JsonLd } from '@/components/seo';
 import { PaymentProtection } from '@/components/trust';
 import { Breadcrumb, EmptyState, Heading, Section } from '@/components/ui';
@@ -96,7 +95,7 @@ export default async function EventoPage({ params }: EventoPageProps) {
             event={event}
             sizes="(max-width: 768px) 100vw, 50vw"
             priority
-            className="aspect-video rounded-brand md:aspect-4/3"
+            className="aspect-2/1 rounded-brand md:aspect-4/3"
           />
         )}
         <div className={event.imageUrl ? undefined : 'border-l-4 border-brand-500 pl-4 md:pl-6'}>
@@ -106,11 +105,11 @@ export default async function EventoPage({ params }: EventoPageProps) {
           <Heading as="h1" size="display" tone="onBrand" className="mt-1">
             {event.name}
           </Heading>
-          <p className="mt-3 text-on-brand/80">
-            {formatDateTime(event.date)} · {event.venue}, {event.city}
-          </p>
+          <LocalEData date={event.date} city={event.city} venue={event.venue} tone="inverse" className="mt-3" />
           {event.description && (
-            <p className="mt-4 max-w-prose leading-relaxed text-on-brand/80">{event.description}</p>
+            <p className="mt-4 line-clamp-3 max-w-prose leading-relaxed text-on-brand/80 md:line-clamp-none">
+              {event.description}
+            </p>
           )}
         </div>
       </Section>
