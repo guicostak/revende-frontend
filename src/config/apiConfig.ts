@@ -8,10 +8,8 @@ export const STORAGE_KEYS = {
   token: 'revende_token',
   refreshToken: 'revende_refresh_token',
   user: 'revende_user',
-  /** Cidade da vitrine escolhida ou detectada; vazio quer dizer "todas". */
+  /** Cidade da vitrine escolhida pela pessoa; vazio quer dizer "todas". */
   cidadePreferida: 'revende_cidade',
-  /** A localização já foi pedida uma vez: não perguntar de novo a cada visita. */
-  localizacaoPedida: 'revende_localizacao_pedida',
 } as const;
 
 /**

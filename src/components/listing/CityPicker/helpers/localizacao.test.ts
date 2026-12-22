@@ -12,32 +12,21 @@ describe('cidadeComIngressos', () => {
 });
 
 describe('acaoAoAbrir', () => {
-  const primeiraVisita = { cidadeNaUrl: false, preferencia: null, localizacaoJaPedida: false, permissao: 'prompt' as const };
+  const primeiraVisita = { cidadeNaUrl: false, preferencia: null };
 
-  it('na primeira visita, detecta', () => {
-    expect(acaoAoAbrir(primeiraVisita)).toEqual({ tipo: 'detectar' });
+  it('na primeira visita, não faz nada: a cidade fica a critério da pessoa', () => {
+    expect(acaoAoAbrir(primeiraVisita)).toEqual({ tipo: 'nada' });
   });
 
   it('respeita a cidade que já está na URL', () => {
-    expect(acaoAoAbrir({ ...primeiraVisita, cidadeNaUrl: true })).toEqual({ tipo: 'nada' });
+    expect(acaoAoAbrir({ cidadeNaUrl: true, preferencia: 'Recife' })).toEqual({ tipo: 'nada' });
   });
 
-  it('usa a escolha guardada antes da localização, e "todas" também é escolha', () => {
+  it('aplica a escolha guardada, e "todas" também é escolha', () => {
     expect(acaoAoAbrir({ ...primeiraVisita, preferencia: 'Recife' })).toEqual({
       tipo: 'aplicar-preferencia',
       cidade: 'Recife',
     });
     expect(acaoAoAbrir({ ...primeiraVisita, preferencia: '' })).toEqual({ tipo: 'nada' });
-  });
-
-  it('não pergunta de novo a quem já foi perguntado nem a quem negou', () => {
-    expect(acaoAoAbrir({ ...primeiraVisita, localizacaoJaPedida: true })).toEqual({ tipo: 'nada' });
-    expect(acaoAoAbrir({ ...primeiraVisita, permissao: 'denied' })).toEqual({ tipo: 'nada' });
-  });
-
-  it('com a permissão já dada, detecta sem perguntar', () => {
-    expect(acaoAoAbrir({ ...primeiraVisita, localizacaoJaPedida: true, permissao: 'granted' })).toEqual({
-      tipo: 'detectar',
-    });
   });
 });

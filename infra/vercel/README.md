@@ -173,11 +173,13 @@ trabalho: `next lint` já avisa que sai no 16, e o `package.json` ainda o usa.
 
 ## Limitações que valem saber antes de publicar
 
-- **A API precisa estar pública.** Hoje o backend no Cloud Run devolve `401` com
-  `WWW-Authenticate: Basic` em `/api/events` e `/api/listings`. Com isso, `/` e
-  `/evento/[id]` — as duas rotas que precisam ranquear — renderizam vazias em
-  produção. Ver a seção *Backend em produção* no `CLAUDE.md`.
-- **A API precisa aceitar a origem `https://revende.net`** no CORS.
+- **A API dorme.** O backend de testes está no plano gratuito do Render
+  (`https://revende-backend.onrender.com`) e hiberna após 15 minutos parado; a primeira
+  visita seguinte vê a home sem anúncios até ele subir. Ver a seção *Backend em produção*
+  no `CLAUDE.md`.
+- **A API precisa aceitar a origem `https://revende.net`** no CORS — hoje aceita.
+- **Trocar a API exige republicar.** `NEXT_PUBLIC_API_URL` é embutida no build: depois de
+  mudar a variável, dispare a pipeline na `main`.
 - **Plano Hobby.** Sem proteção por senha em preview, sem múltiplas regiões, e o uso
   comercial exige plano pago nos termos da Vercel.
 - **A pipeline não valida o que publicou.** Não há smoke test contra a URL depois do

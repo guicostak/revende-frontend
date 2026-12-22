@@ -59,31 +59,37 @@ describe('CityPicker', () => {
 
   afterEach(() => vi.clearAllMocks());
 
-  it('na primeira visita, abre a vitrine na cidade de quem compra', async () => {
+  it('na primeira visita, não pede a localização sozinho', async () => {
+    const getCurrentPosition = simularLocalizacao('granted', 'posicao');
+    await renderizar();
+
+    expect(await screen.findByRole('button', { name: 'Cidade: Todas as cidades' })).toBeInTheDocument();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('pelo botão, abre a vitrine na cidade de quem compra', async () => {
     simularLocalizacao('prompt', 'posicao');
     await renderizar();
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/?cidade=S%C3%A3o+Paulo', { scroll: false }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cidade: Todas as cidades' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Usar minha localização' }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/?cidade=S%C3%A3o+Paulo', { scroll: false }));
     expect(cidadeMaisProxima).toHaveBeenCalledWith({ latitude: -23.5614, longitude: -46.6559 });
     expect(localStorage.getItem('revende_cidade')).toBe('São Paulo');
   });
 
-  it('onde ninguém vende, continua mostrando tudo', async () => {
+  it('pelo botão, onde ninguém vende, avisa e continua mostrando tudo', async () => {
     cidadeMaisProxima.mockResolvedValue({ id: 3534401, nome: 'Osasco', uf: 'SP' });
     simularLocalizacao('prompt', 'posicao');
     await renderizar();
 
-    await waitFor(() => expect(cidadeMaisProxima).toHaveBeenCalled());
-    expect(replace).not.toHaveBeenCalled();
-  });
+    await userEvent.click(screen.getByRole('button', { name: 'Cidade: Todas as cidades' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Usar minha localização' }));
 
-  it('não pede a localização de novo a quem já foi perguntado', async () => {
-    localStorage.setItem('revende_localizacao_pedida', '1');
-    const getCurrentPosition = simularLocalizacao('prompt', 'posicao');
-    await renderizar();
-
-    await screen.findByRole('button', { name: 'Cidade: Todas as cidades' });
-    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(await screen.findByRole('status')).toHaveTextContent('Ainda não há ingressos à venda em Osasco');
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('aplica a cidade escolhida numa visita anterior', async () => {

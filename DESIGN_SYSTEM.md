@@ -345,8 +345,7 @@ nada troca sozinho. Uso hoje: "Explore por categoria" na home.
 </ScrollRow>
 ```
 
-- **Setas só no `md:`**, à direita do título ("Ver anteriores" / "Ver próximos", botões `neutral` redondos). Mouse sem trackpad não rola para o lado; no celular o dedo rola e o item cortado na borda avisa que tem mais.
-- A seta que não leva a lugar nenhum fica desabilitada. Cada clique avança 80% da largura visível, suave — ou seco, com `prefers-reduced-motion`.
+- **Sem setas**, por decisão (2026-12-22). O item cortado na borda avisa que tem mais; rola com o dedo, o trackpad, Shift + roda do mouse ou Tab entre os itens. É Server Component.
 - Largura do item fixa no primitivo: 160px no celular, 224px no `md:`, 256px no `lg:`.
 - No celular a fileira encosta nas bordas da tela (`-mx-4`).
 
@@ -606,7 +605,7 @@ branca para fundo escuro (rodapé) — o arquivo é um só, clareado por filtro.
 | `QuantityHint` | estoque restante, com ênfase só quando é o último |
 | `BuyButton` | ilha client que sabe se o anúncio é do próprio usuário |
 | `ListingSearchField` | busca do header; leva a `/?q=`, mantendo a cidade. O botão é `ghost`: o primário do header é "Quero vender" |
-| `CityPicker` | cidade da vitrine no header, no estilo da Sympla (pino e nome na cor da marca). Lista só cidades com anúncio ativo, buscadas ao abrir; "Usar minha localização" no topo; na primeira visita à home tenta a localização sozinho |
+| `CityPicker` | cidade da vitrine no header, no estilo da Sympla (pino e nome na cor da marca). Lista só cidades com anúncio ativo, buscadas ao abrir; "Usar minha localização" no topo. Nunca pede a localização sozinho: a cidade é escolha da pessoa |
 | `CategoriaCard` | entrada por tipo de evento na home ("Explore por categoria"), como as coleções da Sympla: cartão vertical (4:5) com foto, degradê escuro, nome, frase e seta; o cartão inteiro é o link. Vai dentro de um `ScrollRow`. Com mouse, a frase aparece ao passar por cima (ou pelo Tab), a foto aproxima e a seta anda; no toque a frase fica sempre à vista. Foto e frase em `helpers/apresentacao.ts`; categoria sem as duas sai em `bg-brand-700` |
 | `LocalEData` | onde e quando de um evento, cada um com o seu ícone (pino e calendário), como na Sympla: "Teatro Guaíra · Curitiba" e "Sáb, 30 jan 2027 · 20h" (`dataDoEvento`). Em todo lugar que mostra um evento: cards, banner, linha de anúncio, página do evento. `tone="inverse"` sobre foto ou faixa escura. Sem UF: o evento não guarda |
 | `CidadeField` | cidade de um formulário (`/anunciar`): sugere os municípios do IBGE com a UF e, ao sair do campo, troca "sao paulo" por "São Paulo"; texto fora da lista mostra "Escolha uma cidade da lista." A lista só é pedida no foco |

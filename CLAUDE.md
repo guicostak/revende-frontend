@@ -563,10 +563,12 @@ reserva o lugar de cada uma:
   (`CategoriaCard/helpers/apresentacao.ts`); categoria nova sem elas sai com o fundo da marca.
   Categoria sem anúncio aparece do mesmo jeito e leva a uma vitrine vazia — falta a API
   dizer quantos eventos cada uma tem.
-- **Cidade da vitrine**: `CityPicker` no header, como na Sympla. Na primeira visita à home
-  pede a localização do navegador; `/api/cidades/mais-proxima` acha o município no nosso
-  servidor (base pública de coordenadas), sem mandar a posição a terceiros. Só abre
-  filtrado se houver ingresso naquela cidade. A escolha fica em `STORAGE_KEYS.cidadePreferida`.
+- **Cidade da vitrine**: `CityPicker` no header, como na Sympla. A cidade é escolha da
+  pessoa (decisão de 2026-12-22): o site **não** pede a localização sozinho — o pedido do
+  navegador logo na chegada piorava a primeira impressão. Ela fica no botão "Usar minha
+  localização" do seletor; `/api/cidades/mais-proxima` acha o município no nosso servidor
+  (base pública de coordenadas), sem mandar a posição a terceiros, e só filtra se houver
+  ingresso naquela cidade. A escolha fica em `STORAGE_KEYS.cidadePreferida`.
 - **Recuperação de senha**: o backend já tem `POST /api/auth/forgot-password` e
   `/reset-password` (branch `feat/recuperacao-de-senha`). Faltam as telas
   `/esqueci-senha` e `/redefinir-senha`; o botão no login está desabilitado, "Em breve".
@@ -583,12 +585,20 @@ reserva o lugar de cada uma:
 
 ### Backend em produção
 
-O backend está no Cloud Run (`https://revende-backend-jhgfodkzya-uc.a.run.app`).
-`/actuator/health` responde `UP`, mas **`/api/events` e `/api/listings` devolvem 401 com
-`WWW-Authenticate: Basic`** — a revisão implantada está com a segurança padrão do Spring
-Boot, não com o `SecurityFilterChain` do projeto. Enquanto isso não for corrigido no
-repositório do backend, o frontend não consegue apontar para a nuvem: a home e a página
-do evento (as duas que precisam ranquear) renderizariam vazias.
+O backend de testes roda no **Render** (`https://revende-backend.onrender.com`), com o
+Postgres no **Neon**, os dois no plano gratuito, desde 2026-12-22. É o valor de
+`NEXT_PUBLIC_API_URL` na Vercel, em Production e Preview. Configuração e porquês no
+backend: `render.yaml` e `docs/Arquitetura/Implantação no Render.md`.
+
+- **Dorme depois de 15 minutos sem requisição.** A primeira visita seguinte espera o Spring
+  subir (1 a 2 minutos), e nesse intervalo a home mostra "Não foi possível carregar os
+  anúncios". Aceitável para testes; com venda de verdade, plano pago ou outra nuvem.
+- **O banco começa vazio**: os dados de exemplo só existem no perfil `local`. A vitrine de
+  `revende.net` mostra "Ainda não tem ingresso à venda" até alguém anunciar.
+- **Trocar o endereço da API exige republicar o front**: `NEXT_PUBLIC_*` é embutido no
+  build. Muda a variável na Vercel e dispara a pipeline na `main` (`workflow_dispatch`).
+- O Cloud Run antigo saiu do ar porque o projeto do GCP está com o faturamento desligado
+  desde 2026-11-27. Voltar para lá é decisão de custo, não de código.
 
 ### Geral
 
