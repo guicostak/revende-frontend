@@ -41,6 +41,18 @@
   --color-on-ink-muted: rgba(255, 255, 255, 0.72);
   --color-line-inverse: rgba(255, 255, 255, 0.15);
 
+  /*
+   * Fundo do avatar sem foto (a inicial, como no Google). A cor sai do nome, e varia
+   * para dois vendedores lado a lado não parecerem a mesma pessoa. Tons fechados:
+   * a letra em `on-brand` passa de 5.9:1 em todos. Só o `<Avatar>` usa.
+   */
+  --color-avatar-1: #9f2c45;
+  --color-avatar-2: #2f6b5a;
+  --color-avatar-3: #355c9a;
+  --color-avatar-4: #6c4a9b;
+  --color-avatar-5: #8a5a1c;
+  --color-avatar-6: #4d5866;
+
   /* Fundo escurecido atrás de diálogo — fundo do Modal do projeto antigo */
   --color-overlay: rgba(0, 0, 0, 0.325);
 

@@ -65,7 +65,7 @@ export function FeaturedEventCard({ listing }: FeaturedEventCardProps) {
               {event.name}
             </Heading>
             <LocalEData date={event.date} city={event.city} venue={event.venue} tone="inverse" className="mt-2" />
-            <SellerLine name={listing.sellerName} tone="inverse" className="mt-2" />
+            <SellerLine name={listing.sellerName} pictureUrl={listing.sellerPictureUrl} tone="inverse" className="mt-2" />
 
             <p className="mt-4 text-xs text-on-brand/80">A partir de</p>
             <Price

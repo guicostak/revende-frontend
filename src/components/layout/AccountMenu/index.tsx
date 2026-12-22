@@ -2,7 +2,7 @@
 
 import { ROUTES } from '@/common/constants';
 import { firstName } from '@/common/utils';
-import { Icon, Popover, PopoverItem } from '@/components/ui';
+import { Avatar, Icon, Popover, PopoverItem } from '@/components/ui';
 
 interface AccountMenuProps {
   name: string;
@@ -23,12 +23,7 @@ export function AccountMenu({ name, onLogout }: AccountMenuProps) {
       triggerLabel={`Conta de ${first}`}
       trigger={
         <>
-          <span
-            aria-hidden="true"
-            className="grid h-8 w-8 place-items-center rounded-full bg-selected text-sm font-bold text-brand-700"
-          >
-            {first.charAt(0).toUpperCase()}
-          </span>
+          <Avatar name={name} size="md" />
           <span className="hidden max-w-32 truncate md:inline">{first}</span>
           <Icon name="chevron-down" size="sm" className="text-muted" />
         </>

@@ -53,7 +53,7 @@ export function ListingCard({ listing }: ListingCardProps) {
         </p>
 
         {/* Quem vende vem antes do preço: é o que se avalia primeiro num anúncio C2C. */}
-        <SellerLine name={listing.sellerName} className="mb-4 mt-2" />
+        <SellerLine name={listing.sellerName} pictureUrl={listing.sellerPictureUrl} className="mb-4 mt-2" />
 
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-line pt-3">
           <Price price={listing.price} originalPrice={listing.originalPrice} />

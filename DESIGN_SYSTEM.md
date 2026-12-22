@@ -42,6 +42,7 @@ calculado, cor de meta tag). Em JSX use sempre a classe, nunca `theme.color.*`.
 | `overlay` | `bg-overlay` | `rgba(0,0,0,.325)` | fundo escurecido atrás de diálogo |
 | `on-ink-muted` | `text-on-ink-muted` | `rgba(255,255,255,.72)` | texto secundário **sobre fundo `ink`** (rodapé) |
 | `line-inverse` | `border-line-inverse` | `rgba(255,255,255,.15)` | linha divisória sobre fundo `ink` |
+| `avatar-1…6` | — | tons fechados | fundo da inicial no `<Avatar>` sem foto — só ele usa |
 
 **Nunca** use a paleta genérica do Tailwind (`bg-gray-100`, `text-pink-600`,
 `border-red-300`). Ela foge da marca e produz três cinzas diferentes na mesma tela.
@@ -574,6 +575,14 @@ fora e com Esc (o Esc devolve o foco ao botão).
 normalmente. `PopoverItem` com `href` navega; sem, é botão. `selected` marca o item com
 `bg-selected` e `aria-current`.
 
+### `Avatar`
+
+`<Avatar name src? size? />` — a foto da pessoa num círculo; sem foto (ou com foto que não
+carrega), a **inicial** sobre uma cor que sai do nome, como no Google. A mesma pessoa tem
+sempre a mesma cor, sem sortear nem guardar nada. `sm` (24px) ao lado de texto, `md` (32px)
+no menu da conta. É decorativo — o nome está sempre escrito ao lado —, então não tem texto
+alternativo. A inicial pula o que não é letra (`<b>Zé` vira "B").
+
 ### `Breadcrumb` · `Logo`
 
 `Breadcrumb` recebe `items: { name, path? }[]` — o último item, sem `path`, é a página
@@ -601,7 +610,7 @@ branca para fundo escuro (rodapé) — o arquivo é um só, clareado por filtro.
 | `ListingCard` | anúncio em grade (home, busca). Ordem: data · cidade, evento, tipo, **vendedor**, preço; com `eventOfferCount`, avisa "Mais N anúncios deste evento" |
 | `FeaturedEventCard` | banner do carrossel de destaques: foto (ou cartaz) de ponta a ponta, texto na base sobre película de `ink`, "A partir de" com o menor preço, quem vende esse preço, botão "Ver as N ofertas" cuja área de clique cobre o banner |
 | `ListingRow` | anúncio em linha (página do evento, meus anúncios); aceita `actions` |
-| `SellerLine` | **quem está vendendo** — linha própria, copy única |
+| `SellerLine` | **quem está vendendo** — linha própria, copy única, com o `Avatar` (foto ou inicial) |
 | `QuantityHint` | estoque restante, com ênfase só quando é o último |
 | `BuyButton` | ilha client que sabe se o anúncio é do próprio usuário |
 | `ListingSearchField` | busca do header; leva a `/?q=`, mantendo a cidade. O botão é `ghost`: o primário do header é "Quero vender" |

@@ -14,7 +14,22 @@ describe('SellerLine', () => {
 
   it('usa a mesma copy em qualquer contexto', () => {
     // Card e linha divergiam ("por X" vs "Vendido por X") antes deste componente.
-    const { container } = render(<SellerLine name="João" />);
-    expect(container.textContent).toBe('Vendido por João');
+    render(<SellerLine name="João" />);
+    expect(screen.getByText(/Vendido por/).parentElement).toHaveTextContent(/^Vendido por João$/);
+  });
+
+  it('com foto, mostra o rosto de quem vende ao lado do nome', () => {
+    const { container } = render(
+      <SellerLine name="Lucas Martins" pictureUrl="https://images.unsplash.com/photo-1?w=160" />,
+    );
+
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+  });
+
+  it('sem foto, mostra a inicial — fora do que o leitor de tela lê', () => {
+    const { container } = render(<SellerLine name="Bruno Teixeira" pictureUrl={null} />);
+
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('B');
+    expect(container.querySelector('img')).toBeNull();
   });
 });

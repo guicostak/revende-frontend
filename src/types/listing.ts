@@ -11,6 +11,8 @@ export interface ListingDto {
   event: EventDto;
   sellerId: number;
   sellerName: string;
+  /** Foto de quem vende. Ausente quando a pessoa não cadastrou uma — o front mostra a inicial. */
+  sellerPictureUrl?: string | null;
   ticketType: TicketType;
   originalPrice: number;
   price: number;

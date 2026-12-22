@@ -32,7 +32,7 @@ export function ListingRow({ listing, showStatus, actions }: ListingRowProps) {
           <QuantityHint quantity={listing.quantity} />
         </div>
 
-        <SellerLine name={listing.sellerName} className="mt-2" />
+        <SellerLine name={listing.sellerName} pictureUrl={listing.sellerPictureUrl} className="mt-2" />
 
         <p className="mt-1 text-sm font-semibold text-ink">{listing.event.name}</p>
         <LocalEData date={listing.event.date} city={listing.event.city} className="mt-1" />

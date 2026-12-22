@@ -156,7 +156,7 @@ src/
 │   └── evento/[id]/{page.tsx,loaders/}   # server + generateMetadata + JSON-LD
 │
 ├── components/
-│   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Container,
+│   ├── ui/                  # Primitivos: Button, Field, Card, Badge, Avatar, Container,
 │   │                        #   Heading, Eyebrow, TextLink, FormCard, Icon,
 │   │                        #   Popover, SegmentedControl, Price, Logo, Section, ScrollRow...
 │   ├── layout/              # Navbar, AccountMenu, Footer
